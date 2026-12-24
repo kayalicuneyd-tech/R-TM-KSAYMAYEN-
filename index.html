@@ -1,143 +1,597 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <link rel="stylesheet" href="./style.css">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pen</title>
-  </head>
-  <body>
-<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Ritmik Sayma Kapsamlı Özel Eğitim Portalı</title>
-  
+
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#4338ca">
   <link rel="apple-touch-icon" href="icon-192.png">
-  
+
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-    
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
     body {
-      margin: 0; padding: 16px;
+      margin: 0;
+      padding: 12px 18px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Comic Sans MS", sans-serif;
-      background: radial-gradient(circle at 10% 20%, #e0e7ff 0%, #ede9fe 40%, #f1f5f9 90%);
-      background-attachment: fixed; color: #1e293b; display: flex; flex-direction: column; align-items: center; min-height: 100vh;
-      transition: background 0.3s, color 0.3s; position: relative; overflow-x: hidden;
+      background: radial-gradient(circle at 15% 15%, #fef3c7 0%, #e0e7ff 45%, #fce7f3 95%);
+      background-attachment: fixed;
+      color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      width: 100%;
+      transition: background 0.3s, color 0.3s;
+      position: relative;
+      overflow-x: hidden;
     }
 
+    /* --- GERÇEK TAM EKRAN ODAK MODU --- */
+    .fs-focus-toolbar {
+      display: none;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border: 3px solid #c7d2fe;
+      border-radius: 22px;
+      padding: 10px 18px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(79, 70, 229, 0.14);
+      z-index: 50;
+    }
+    .fs-toolbar-left {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .fs-mode-badge {
+      font-size: 1.2rem; font-weight: 900; color: #ffffff;
+      background: linear-gradient(180deg, #8b5cf6, #6d28d9);
+      padding: 8px 16px; border-radius: 16px;
+      box-shadow: 0 4px 0 #4c1d95;
+    }
+    .fs-step-badge {
+      font-size: 1.15rem; font-weight: 900; color: #0369a1;
+      background: #e0f2fe; border: 2px solid #7dd3fc;
+      padding: 7px 14px; border-radius: 16px;
+    }
+    .fs-toolbar-right {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .btn-exit-fs {
+      padding: 10px 18px; font-size: 1.05rem; font-weight: 900;
+      background: linear-gradient(180deg, #fb7185, #e11d48); color: #fff;
+      border: 2px solid #be123c; border-radius: 16px; cursor: pointer;
+      box-shadow: 0 5px 0 #881337;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .btn-exit-fs:active { transform: translateY(4px); box-shadow: 0 1px 0 #881337; }
+
+    body.focus-fullscreen {
+      padding: 14px 22px;
+    }
+    body.focus-fullscreen .student-main-bar,
+    body.focus-fullscreen #controlPanel,
+    body.focus-fullscreen #studentBadgesBar,
+    body.focus-fullscreen #studentHomeworkWidget,
+    body.focus-fullscreen #navAndToolsRow {
+      display: none !important;
+    }
+    body.focus-fullscreen .fs-focus-toolbar {
+      display: flex;
+    }
+    body.focus-fullscreen .app-shell {
+      min-height: calc(100vh - 28px);
+      justify-content: flex-start;
+    }
+    body.focus-fullscreen .stage {
+      flex: 1;
+      justify-content: center;
+      width: 100%;
+      padding: 8px 0 16px 0;
+    }
+    body.focus-fullscreen .lily-pond,
+    body.focus-fullscreen .missing-mode-track,
+    body.focus-fullscreen .train-track,
+    body.focus-fullscreen .orchard,
+    body.focus-fullscreen .mult-stage-card {
+      padding: 36px 24px;
+    }
+    body.focus-fullscreen .pad,
+    body.focus-fullscreen .toy-block,
+    body.focus-fullscreen .wagon {
+      min-width: 92px; height: 92px; font-size: 2.2rem;
+    }
+    body.focus-fullscreen .btn-choice {
+      height: 104px; font-size: 2.8rem;
+    }
+    body.focus-fullscreen .balloon-sky {
+      height: 68vh; min-height: 480px;
+    }
+    body.focus-fullscreen .balloon {
+      width: 140px; height: 165px; font-size: 3rem;
+    }
+    body.contrast-mode .fs-focus-toolbar {
+      background: #111111 !important; border: 3px solid #facc15 !important;
+    }
+
+    /* --- YÜKSEK KONTRAST MODU --- */
     body.contrast-mode { background: #000000 !important; color: #ffffff !important; }
-    body.contrast-mode .top-control, body.contrast-mode .student-main-bar, body.contrast-mode .teacher-panel,
-    body.contrast-mode .win-modal, body.contrast-mode .attempts-log-section, body.contrast-mode .notes-section,
-    body.contrast-mode .backup-section, body.contrast-mode .welcome-card, body.contrast-mode .hw-widget {
-      background: #111111 !important; border: 3px solid #facc15 !important; color: #ffffff !important; box-shadow: none !important;
+    body.contrast-mode .top-control,
+    body.contrast-mode .student-main-bar,
+    body.contrast-mode .teacher-panel,
+    body.contrast-mode .win-modal,
+    body.contrast-mode .attempts-log-section,
+    body.contrast-mode .notes-section,
+    body.contrast-mode .backup-section,
+    body.contrast-mode .welcome-card,
+    body.contrast-mode .hw-widget,
+    body.contrast-mode .badges-showcase-bar,
+    body.contrast-mode .mult-stage-card,
+    body.contrast-mode .badge-manager-box,
+    body.contrast-mode .custom-dialog-box {
+      background: #111111 !important;
+      border: 3px solid #facc15 !important;
+      color: #ffffff !important;
+      box-shadow: none !important;
     }
-    body.contrast-mode .panel-title-text, body.contrast-mode .student-group label,
-    body.contrast-mode h1, body.contrast-mode h2, body.contrast-mode h3 { color: #facc15 !important; }
-    body.contrast-mode .styled-select, body.contrast-mode .styled-input, body.contrast-mode .note-input {
-      background: #222222 !important; color: #ffffff !important; border: 2px solid #facc15 !important;
+    body.contrast-mode .panel-title-text,
+    body.contrast-mode .student-group label,
+    body.contrast-mode h1,
+    body.contrast-mode h2,
+    body.contrast-mode h3,
+    body.contrast-mode .badges-bar-title,
+    body.contrast-mode .mult-equation-main {
+      color: #facc15 !important;
     }
-    body.contrast-mode .step-pill { background: #222222 !important; color: #ffffff !important; border: 3px solid #ffffff !important; }
-    body.contrast-mode .step-pill.active { background: #facc15 !important; color: #000000 !important; border: 3px solid #eab308 !important; font-weight: 900 !important; }
-    body.contrast-mode .dir-btn, body.contrast-mode .opt-count-btn, body.contrast-mode .mode-pill, body.contrast-mode .btn-toggle-tool {
-      background: #222222 !important; color: #ffffff !important; border: 2px solid #ffffff !important;
+    body.contrast-mode .styled-select,
+    body.contrast-mode .styled-input,
+    body.contrast-mode .note-input {
+      background: #222222 !important;
+      color: #ffffff !important;
+      border: 2px solid #facc15 !important;
     }
-    body.contrast-mode .dir-btn.active, body.contrast-mode .opt-count-btn.active, body.contrast-mode .mode-pill.active, body.contrast-mode .btn-toggle-tool.active {
-      background: #facc15 !important; color: #000000 !important; border-color: #eab308 !important; font-weight: 900 !important;
+    body.contrast-mode .step-pill {
+      background: #222222 !important;
+      color: #ffffff !important;
+      border: 3px solid #ffffff !important;
+      box-shadow: 0 5px 0 #666666 !important;
     }
-    body.contrast-mode .timer-pill, body.contrast-mode .btn-recall-standalone, body.contrast-mode .btn-restart-standalone {
-      background: #222222 !important; color: #facc15 !important; border: 2px solid #facc15 !important;
+    body.contrast-mode .step-pill.active {
+      background: #facc15 !important;
+      color: #000000 !important;
+      border: 3px solid #eab308 !important;
+      box-shadow: 0 5px 0 #a16207 !important;
+      font-weight: 900 !important;
     }
-    body.contrast-mode .btn-choice { background: #222222 !important; color: #facc15 !important; border: 3px solid #facc15 !important; box-shadow: none !important; }
+    body.contrast-mode .dir-btn,
+    body.contrast-mode .opt-count-btn,
+    body.contrast-mode .mode-pill,
+    body.contrast-mode .btn-toggle-tool,
+    body.contrast-mode .teacher-badge-toggle {
+      background: #222222 !important;
+      color: #ffffff !important;
+      border: 2px solid #ffffff !important;
+      box-shadow: 0 4px 0 #555555 !important;
+    }
+    body.contrast-mode .dir-btn.active,
+    body.contrast-mode .opt-count-btn.active,
+    body.contrast-mode .mode-pill.active,
+    body.contrast-mode .btn-toggle-tool.active,
+    body.contrast-mode .teacher-badge-toggle.earned {
+      background: #facc15 !important;
+      color: #000000 !important;
+      border-color: #eab308 !important;
+      box-shadow: 0 4px 0 #a16207 !important;
+      font-weight: 900 !important;
+    }
+    body.contrast-mode .timer-pill,
+    body.contrast-mode .btn-recall-standalone,
+    body.contrast-mode .btn-restart-standalone,
+    body.contrast-mode .mult-mini-card {
+      background: #222222 !important;
+      color: #facc15 !important;
+      border: 2px solid #facc15 !important;
+      box-shadow: none !important;
+    }
+    body.contrast-mode .btn-choice,
+    body.contrast-mode .btn-spy {
+      background: #222222 !important;
+      color: #facc15 !important;
+      border: 3px solid #facc15 !important;
+      box-shadow: 0 5px 0 #a16207 !important;
+    }
+    body.contrast-mode .earned-badge-pill {
+      background: #facc15 !important;
+      color: #000000 !important;
+      border: 2px solid #ffffff !important;
+      box-shadow: 0 4px 0 #a16207 !important;
+    }
 
-    .welcome-screen { width: 100%; max-width: 850px; min-height: 85vh; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; z-index: 10; }
-    .math-bg-symbols { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 1; overflow: hidden; opacity: 0.18; }
-    .math-symbol { position: absolute; font-weight: 900; font-family: "Comic Sans MS", cursive, sans-serif; animation: floatMath 12s infinite alternate ease-in-out; }
-    @keyframes floatMath { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(-40px) rotate(15deg); } }
+    /* --- ARKA PLAN SEMBOLLERİ --- */
+    .math-bg-symbols {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      pointer-events: none; z-index: 1; overflow: hidden; opacity: 0.16;
+    }
+    .math-symbol {
+      position: absolute; font-weight: 900;
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      animation: floatMath 12s infinite alternate ease-in-out;
+    }
+    @keyframes floatMath {
+      0% { transform: translateY(0) rotate(0deg); }
+      100% { transform: translateY(-40px) rotate(15deg); }
+    }
 
-    .welcome-card { width: 100%; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px); border: 3px solid rgba(255, 255, 255, 0.9); border-radius: 36px; padding: 40px 32px; box-shadow: 0 20px 45px rgba(99, 102, 241, 0.18); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 20px; position: relative; }
-    .btn-fs-corner { position: absolute; top: 22px; right: 24px; padding: 8px 14px; font-size: 0.95rem; font-weight: 800; border: 2px solid #cbd5e1; border-radius: 14px; background: #fff; cursor: pointer; color: #475569; display: flex; align-items: center; gap: 6px; }
-    .welcome-badge { display: inline-flex; align-items: center; gap: 8px; background: #f1f5f9; border: 2px solid #cbd5e1; border-radius: 20px; padding: 6px 18px; font-size: 1.05rem; font-weight: 800; color: #475569; }
-    .app-main-title { font-size: 2.8rem; font-weight: 900; margin: 0; background: linear-gradient(135deg, #4338ca, #7c3aed, #db2777); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -0.5px; }
-    .author-tag { font-size: 1.25rem; font-weight: 800; color: #0284c7; background: #e0f2fe; border: 2px solid #bae6fd; padding: 8px 24px; border-radius: 22px; display: inline-block; }
-    .start-student-box { width: 100%; max-width: 580px; background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 26px; padding: 24px; display: flex; flex-direction: column; gap: 16px; text-align: left; }
+    /* --- 1. GİRİŞ EKRANI (TAM EKRAN) --- */
+    .welcome-screen {
+      width: 100%;
+      max-width: 100%;
+      min-height: calc(100vh - 24px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 10;
+      padding: 10px;
+    }
+    .welcome-card {
+      width: 100%;
+      max-width: 960px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border: 3px solid rgba(255, 255, 255, 0.95);
+      border-radius: 36px;
+      padding: 42px 36px;
+      box-shadow: 0 20px 50px rgba(99, 102, 241, 0.18);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      position: relative;
+    }
+    .btn-fs-corner {
+      position: absolute; top: 22px; right: 24px;
+      padding: 10px 16px; font-size: 0.95rem; font-weight: 800;
+      border: 2px solid #cbd5e1; border-radius: 16px; background: #fff;
+      cursor: pointer; color: #334155; display: flex; align-items: center; gap: 6px;
+      box-shadow: 0 4px 0 #94a3b8;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .btn-fs-corner:active { transform: translateY(3px); box-shadow: 0 1px 0 #94a3b8; }
+
+    .welcome-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #f1f5f9; border: 2px solid #cbd5e1; border-radius: 20px;
+      padding: 6px 18px; font-size: 1.05rem; font-weight: 800; color: #475569;
+    }
+    .app-main-title {
+      font-size: clamp(2rem, 4.5vw, 3.2rem); font-weight: 900; margin: 0;
+      background: linear-gradient(135deg, #4338ca, #7c3aed, #db2777);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+    .author-tag {
+      font-size: 1.2rem; font-weight: 800; color: #0284c7;
+      background: #e0f2fe; border: 2px solid #bae6fd;
+      padding: 8px 24px; border-radius: 22px; display: inline-block;
+    }
+    .start-student-box {
+      width: 100%; max-width: 620px; background: #f8fafc;
+      border: 2px solid #e2e8f0; border-radius: 26px; padding: 24px;
+      display: flex; flex-direction: column; gap: 16px; text-align: left;
+    }
     .start-row { display: flex; flex-direction: column; gap: 8px; }
     .start-row label { font-size: 1.1rem; font-weight: 800; color: #334155; }
-    .btn-start-game { width: 100%; height: 75px; font-size: 1.6rem; font-weight: 900; background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; border: none; border-radius: 22px; cursor: pointer; box-shadow: 0 6px 0 #14532d, 0 10px 20px rgba(22, 163, 74, 0.3); transition: transform 0.1s; margin-top: 10px; }
-    .btn-start-game:active { transform: translateY(4px); box-shadow: none; }
 
-    .app-shell { width: 100%; max-width: 1050px; display: none; flex-direction: column; align-items: center; position: relative; z-index: 10; }
-    .student-main-bar { width: 100%; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 24px; padding: 12px 18px; margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.08); }
+    .btn-start-game {
+      width: 100%; height: 76px; font-size: 1.65rem; font-weight: 900;
+      background: linear-gradient(180deg, #22c55e, #16a34a); color: #fff;
+      border: none; border-radius: 22px; cursor: pointer;
+      box-shadow: 0 7px 0 #15803d, 0 12px 24px rgba(22, 163, 74, 0.35);
+      transition: transform 0.1s, box-shadow 0.1s; margin-top: 8px;
+    }
+    .btn-start-game:active { transform: translateY(5px); box-shadow: 0 2px 0 #15803d; }
+
+    /* --- 2. ANA UYGULAMA KABUĞU (TAM EKRAN) --- */
+    .app-shell {
+      width: 100%;
+      max-width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    .student-main-bar {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      border-radius: 24px;
+      padding: 12px 18px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.1);
+    }
     .student-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .student-group label { font-size: 1.1rem; font-weight: 800; color: inherit; }
-    .styled-select, .styled-input { padding: 9px 14px; font-size: 1.05rem; border: 2px solid #cbd5e1; border-radius: 14px; background: #fff; font-weight: 700; color: inherit; user-select: text; -webkit-user-select: text; }
-    .btn-action-sm { padding: 9px 18px; font-size: 1rem; font-weight: 800; border: none; border-radius: 14px; cursor: pointer; transition: transform 0.1s; }
-    .btn-action-sm:active { transform: scale(0.96); }
-    .btn-add { background: #16a34a; color: #fff; box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25); }
-    .btn-del { background: #dc2626; color: #fff; box-shadow: 0 4px 10px rgba(220, 38, 38, 0.25); }
-    .btn-home { background: #4f46e5; color: #fff; }
-    .accessibility-toggles { display: flex; gap: 6px; align-items: center; }
-    .btn-toggle-tool { padding: 8px 14px; font-size: 0.95rem; font-weight: 700; border: 2px solid #cbd5e1; border-radius: 14px; background: #fff; cursor: pointer; color: inherit; }
-    .btn-toggle-tool.active { background: #3b82f6; color: #fff; border-color: #2563eb; }
+    .student-group label { font-size: 1.05rem; font-weight: 800; color: inherit; }
 
-    /* Ödev Widget (Öğrenci Ekranı) */
-    .hw-widget { width: 100%; background: #fffbeb; border: 3px solid #fde68a; border-radius: 20px; padding: 16px; margin-bottom: 14px; display: none; box-shadow: 0 10px 20px rgba(217, 119, 6, 0.1); }
+    .styled-select, .styled-input {
+      padding: 10px 14px; font-size: 1.05rem; border: 2px solid #cbd5e1;
+      border-radius: 14px; background: #fff; font-weight: 700; color: inherit;
+      user-select: text; -webkit-user-select: text;
+    }
+
+    /* --- 3D BUTONLAR --- */
+    .btn-action-sm {
+      padding: 10px 18px; font-size: 1rem; font-weight: 800;
+      border: none; border-radius: 14px; cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .btn-add {
+      background: linear-gradient(180deg, #22c55e, #16a34a); color: #fff;
+      box-shadow: 0 5px 0 #15803d;
+    }
+    .btn-add:active { transform: translateY(4px); box-shadow: 0 1px 0 #15803d; }
+
+    .btn-del {
+      background: linear-gradient(180deg, #ef4444, #dc2626); color: #fff;
+      box-shadow: 0 5px 0 #991b1b;
+    }
+    .btn-del:active { transform: translateY(4px); box-shadow: 0 1px 0 #991b1b; }
+
+    .btn-home {
+      background: linear-gradient(180deg, #6366f1, #4f46e5); color: #fff;
+      box-shadow: 0 5px 0 #3730a3;
+    }
+    .btn-home:active { transform: translateY(4px); box-shadow: 0 1px 0 #3730a3; }
+
+    .accessibility-toggles { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn-toggle-tool {
+      padding: 9px 15px; font-size: 0.95rem; font-weight: 800;
+      border: 2px solid #cbd5e1; border-radius: 14px; background: #fff;
+      cursor: pointer; color: #334155;
+      box-shadow: 0 4px 0 #94a3b8;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .btn-toggle-tool:active { transform: translateY(3px); box-shadow: 0 1px 0 #94a3b8; }
+    .btn-toggle-tool.active {
+      background: linear-gradient(180deg, #3b82f6, #2563eb); color: #fff;
+      border-color: #1d4ed8; box-shadow: 0 4px 0 #1e40af;
+    }
+
+    /* --- EGE'NİN ROZETLERİ (ANA EKRAN VİTRİNİ) --- */
+    .badges-showcase-bar {
+      width: 100%;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 3px solid #fcd34d;
+      border-radius: 22px;
+      padding: 12px 20px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.14);
+    }
+    .badges-bar-title {
+      font-size: 1.15rem; font-weight: 900; color: #92400e;
+      display: flex; align-items: center; gap: 6px; white-space: nowrap;
+    }
+    .badges-pill-list {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; flex: 1;
+    }
+    .earned-badge-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 16px; border-radius: 16px;
+      font-size: 1.05rem; font-weight: 900; color: #78350f;
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+      border: 2px solid #eab308;
+      box-shadow: 0 4px 0 #ca8a04, 0 6px 12px rgba(202, 138, 4, 0.25);
+    }
+    .no-badge-hint {
+      font-size: 0.98rem; font-weight: 700; color: #b45309; opacity: 0.8;
+    }
+
+    /* --- ÖDEV WIDGET (ÖĞRENCİ EKRANI) --- */
+    .hw-widget {
+      width: 100%; background: #fffbeb; border: 3px solid #fde68a;
+      border-radius: 20px; padding: 16px; margin-bottom: 12px;
+      display: none; box-shadow: 0 10px 20px rgba(217, 119, 6, 0.1);
+    }
     .hw-title { font-size: 1.3rem; font-weight: 900; color: #92400e; margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px; }
     .hw-task-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
-    .hw-task-item { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 2px solid #fcd34d; padding: 10px 14px; border-radius: 12px; font-size: 1.1rem; font-weight: 800; color: #78350f; }
-    .hw-task-item.done { background: #dcfce7; border-color: #86efac; color: #166534; text-decoration: line-through; opacity: 0.8; }
+    .hw-task-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #fff; border: 2px solid #fcd34d; padding: 10px 14px;
+      border-radius: 12px; font-size: 1.1rem; font-weight: 800; color: #78350f;
+    }
+    .hw-task-item.done { background: #dcfce7; border-color: #86efac; color: #166534; text-decoration: line-through; opacity: 0.85; }
     .hw-task-status { background: #fef3c7; padding: 4px 10px; border-radius: 10px; font-size: 1rem; }
     .hw-task-item.done .hw-task-status { background: #22c55e; color: #fff; }
     .parent-note-box { display: flex; flex-direction: column; gap: 6px; border-top: 2px dashed #fcd34d; padding-top: 12px; }
     .parent-note-box label { font-size: 1rem; font-weight: 800; color: #92400e; }
-    
-    .top-control { width: 100%; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px); padding: 16px 22px; border-radius: 28px; margin-bottom: 14px; border: 2px solid rgba(255, 255, 255, 0.8); box-shadow: 0 12px 28px -6px rgba(99, 102, 241, 0.1); }
-    .panel-title-text { font-size: 1.35rem; font-weight: 800; text-align: center; margin-bottom: 12px; color: #1e293b; }
-    .step-list { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
-    .step-pill { min-width: 62px; height: 62px; font-size: 1.65rem; font-weight: 800; border: 3px solid #e2e8f0; background: #ffffff; border-radius: 18px; cursor: pointer; color: inherit; transition: transform 0.15s, box-shadow 0.15s; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
-    .step-pill.active { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #ffffff; border-color: #1d4ed8; transform: scale(1.08); box-shadow: 0 8px 16px -2px rgba(37, 99, 235, 0.35); }
-    .sub-control-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .dir-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    .dir-btn, .opt-count-btn { padding: 9px 16px; font-size: 1rem; font-weight: 700; border: 2px solid #cbd5e1; border-radius: 18px; background: #fff; cursor: pointer; color: inherit; }
-    .dir-btn.active, .opt-count-btn.active { background: #059669; color: #fff; border-color: #047857; box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25); }
-    .timer-pill { font-size: 1.25rem; font-weight: 800; color: #0369a1; background: #e0f2fe; padding: 8px 20px; border-radius: 20px; border: 2px solid #bae6fd; }
 
-    .nav-and-tools { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
-    .mode-nav { display: flex; gap: 8px; flex-wrap: wrap; }
-    .mode-pill { padding: 11px 18px; font-size: 1.15rem; font-weight: 800; border: none; border-radius: 20px; background: rgba(255, 255, 255, 0.85); color: #334155; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.04); transition: transform 0.1s; }
-    .mode-pill.active { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #ffffff; box-shadow: 0 6px 14px rgba(109, 40, 217, 0.3); }
-    
-    /* ÖĞRETMEN BASILI TUTMA EFEKTİ STİLLERİ */
-    .mode-pill.teacher { 
-      background: #f59e0b; color: #ffffff; position: relative; overflow: hidden; 
+    /* --- KONTROL PANELİ & 3D SAYI BUTONLARI --- */
+    .top-control {
+      width: 100%; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px);
+      padding: 16px 22px; border-radius: 28px; margin-bottom: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 12px 28px -6px rgba(99, 102, 241, 0.12);
+    }
+    .panel-title-text { font-size: 1.35rem; font-weight: 900; text-align: center; margin-bottom: 12px; color: #1e293b; }
+    .step-list { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+
+    .step-pill {
+      min-width: 68px; height: 64px; font-size: 1.75rem; font-weight: 900;
+      border: 3px solid #cbd5e1; background: linear-gradient(180deg, #ffffff, #f1f5f9);
+      border-radius: 18px; cursor: pointer; color: #334155;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 0 #94a3b8, 0 8px 14px rgba(0,0,0,0.08);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .step-pill:active { transform: translateY(4px); box-shadow: 0 2px 0 #94a3b8; }
+
+    /* Her ritmik sayma için canlı 3D vurgu renkleri */
+    .step-pill.active[data-step="1"]  { background: linear-gradient(180deg, #f87171, #ef4444); color: #fff; border-color: #dc2626; box-shadow: 0 6px 0 #991b1b; transform: translateY(-2px); }
+    .step-pill.active[data-step="2"]  { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; border-color: #0369a1; box-shadow: 0 6px 0 #075985; transform: translateY(-2px); }
+    .step-pill.active[data-step="3"]  { background: linear-gradient(180deg, #a78bfa, #7c3aed); color: #fff; border-color: #6d28d9; box-shadow: 0 6px 0 #4c1d95; transform: translateY(-2px); }
+    .step-pill.active[data-step="4"]  { background: linear-gradient(180deg, #fb7185, #e11d48); color: #fff; border-color: #be123c; box-shadow: 0 6px 0 #881337; transform: translateY(-2px); }
+    .step-pill.active[data-step="5"]  { background: linear-gradient(180deg, #34d399, #059669); color: #fff; border-color: #047857; box-shadow: 0 6px 0 #064e3b; transform: translateY(-2px); }
+    .step-pill.active[data-step="6"]  { background: linear-gradient(180deg, #fbbf24, #d97706); color: #fff; border-color: #b45309; box-shadow: 0 6px 0 #78350f; transform: translateY(-2px); }
+    .step-pill.active[data-step="7"]  { background: linear-gradient(180deg, #2dd4bf, #0d9488); color: #fff; border-color: #0f766e; box-shadow: 0 6px 0 #134e4a; transform: translateY(-2px); }
+    .step-pill.active[data-step="8"]  { background: linear-gradient(180deg, #f472b6, #db2777); color: #fff; border-color: #be185d; box-shadow: 0 6px 0 #831843; transform: translateY(-2px); }
+    .step-pill.active[data-step="9"]  { background: linear-gradient(180deg, #818cf8, #4f46e5); color: #fff; border-color: #4338ca; box-shadow: 0 6px 0 #312e81; transform: translateY(-2px); }
+    .step-pill.active[data-step="10"] { background: linear-gradient(180deg, #fb923c, #ea580c); color: #fff; border-color: #c2410c; box-shadow: 0 6px 0 #7c2d12; transform: translateY(-2px); }
+
+    .sub-control-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .dir-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    .dir-btn, .opt-count-btn {
+      padding: 10px 18px; font-size: 1rem; font-weight: 800;
+      border: 2px solid #cbd5e1; border-radius: 16px;
+      background: linear-gradient(180deg, #ffffff, #f1f5f9);
+      cursor: pointer; color: #334155;
+      box-shadow: 0 5px 0 #94a3b8;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .dir-btn:active, .opt-count-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #94a3b8; }
+    .dir-btn.active, .opt-count-btn.active {
+      background: linear-gradient(180deg, #10b981, #059669); color: #fff;
+      border-color: #047857; box-shadow: 0 5px 0 #065f46;
+    }
+
+    .timer-pill {
+      font-size: 1.25rem; font-weight: 900; color: #0369a1;
+      background: #e0f2fe; padding: 9px 20px; border-radius: 20px;
+      border: 2px solid #bae6fd; box-shadow: inset 0 2px 4px rgba(2,132,199,0.1);
+    }
+
+    /* --- OYUN MODU SEÇİCİ & ARAÇLAR --- */
+    .nav-and-tools {
+      width: 100%; display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;
+    }
+    .mode-nav { display: flex; gap: 9px; flex-wrap: wrap; }
+    .mode-pill {
+      padding: 11px 18px; font-size: 1.1rem; font-weight: 800;
+      border: 2px solid #e2e8f0; border-radius: 18px;
+      background: linear-gradient(180deg, #ffffff, #f1f5f9); color: #334155;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #cbd5e1, 0 6px 10px rgba(0,0,0,0.06);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .mode-pill:active { transform: translateY(4px); box-shadow: 0 1px 0 #cbd5e1; }
+    .mode-pill.active {
+      background: linear-gradient(180deg, #8b5cf6, #6d28d9); color: #ffffff;
+      border-color: #5b21b6;
+      box-shadow: 0 5px 0 #4c1d95, 0 8px 16px rgba(109, 40, 217, 0.3);
+    }
+
+    /* ÖĞRETMEN 3 SN BASILI TUTMA BUTONU */
+    .mode-pill.teacher {
+      background: linear-gradient(180deg, #fbbf24, #d97706); color: #ffffff;
+      border-color: #b45309; box-shadow: 0 5px 0 #92400e;
+      position: relative; overflow: hidden;
     }
     .mode-pill.teacher .fill-bg {
       position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
-      background: rgba(0,0,0,0.25); transition: width 0s; z-index: 0;
+      background: rgba(0,0,0,0.28); transition: width 0s; z-index: 0;
     }
-    .mode-pill.teacher.filling .fill-bg {
-      width: 100%; transition: width 3s linear;
-    }
+    .mode-pill.teacher.filling .fill-bg { width: 100%; transition: width 3s linear; }
     .mode-pill.teacher span { position: relative; z-index: 1; pointer-events: none; }
-    .mode-pill.teacher.active { background: #d97706; }
+    .mode-pill.teacher.active { background: linear-gradient(180deg, #d97706, #b45309); }
 
-    .action-tools-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .btn-recall-standalone, .btn-restart-standalone { padding: 11px 18px; font-size: 1.05rem; font-weight: 800; border-radius: 20px; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: transform 0.1s; }
-    .btn-recall-standalone { background: #eff6ff; color: #1d4ed8; border: 2px solid #93c5fd; box-shadow: 0 4px 0 #60a5fa; }
-    .btn-restart-standalone { background: #fef2f2; color: #b91c1c; border: 2px solid #fca5a5; box-shadow: 0 4px 0 #f87171; }
-    .btn-recall-standalone:active, .btn-restart-standalone:active { transform: translateY(3px); box-shadow: none; }
+    .action-tools-group { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .btn-recall-standalone, .btn-restart-standalone {
+      padding: 11px 18px; font-size: 1.05rem; font-weight: 800;
+      border-radius: 18px; cursor: pointer; display: flex; align-items: center; gap: 6px;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .btn-recall-standalone {
+      background: linear-gradient(180deg, #eff6ff, #dbeafe); color: #1d4ed8;
+      border: 2px solid #93c5fd; box-shadow: 0 5px 0 #60a5fa;
+    }
+    .btn-restart-standalone {
+      background: linear-gradient(180deg, #fef2f2, #fee2e2); color: #b91c1c;
+      border: 2px solid #fca5a5; box-shadow: 0 5px 0 #f87171;
+    }
+    .btn-recall-standalone:active, .btn-restart-standalone:active { transform: translateY(4px); box-shadow: 0 1px 0; }
 
+    /* --- SAHNE VE OYUNLAR --- */
     .stage { width: 100%; display: flex; flex-direction: column; align-items: center; min-height: 450px; }
+
+    /* 🐸 ZIPLAMA MODU (CANLI GÖLET & SEVGİLİ SVG KURBAĞA) */
     .hop-wrap { display: flex; flex-direction: column; align-items: center; width: 100%; }
-    .lily-pond { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; background: linear-gradient(135deg, #38bdf8, #0284c7); padding: 24px 18px; border-radius: 30px; width: 100%; margin-bottom: 18px; border: 4px solid #bae6fd; box-shadow: 0 12px 24px rgba(2, 132, 199, 0.25); }
-    .pad { min-width: 74px; height: 74px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; font-weight: 800; background: #86efac; color: #14532d; border: 4px solid #22c55e; position: relative; box-shadow: 0 4px 8px rgba(0,0,0,0.12); }
-    .pad.missing { background: #fef08a; border-color: #ca8a04; color: #854d0e; }
-    .pad.empty { background: #e2e8f0; border-color: #cbd5e1; color: #94a3b8; }
-    .frog-char { position: absolute; top: -18px; font-size: 2rem; }
+    .lily-pond {
+      display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; align-items: center;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(255,255,255,0.28) 0%, transparent 25%),
+        radial-gradient(circle at 80% 70%, rgba(255,255,255,0.22) 0%, transparent 28%),
+        linear-gradient(135deg, #22d3ee 0%, #0ea5e9 55%, #0284c7 100%);
+      padding: 38px 22px 28px 22px;
+      border-radius: 32px; width: 100%; margin-bottom: 18px;
+      border: 5px solid #bae6fd;
+      box-shadow: inset 0 6px 18px rgba(255,255,255,0.35), 0 14px 28px rgba(2, 132, 199, 0.28);
+      position: relative;
+    }
+    .pad {
+      min-width: 82px; height: 82px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.95rem; font-weight: 900;
+      background: radial-gradient(circle at 35% 35%, #a3e635 0%, #4ade80 55%, #16a34a 100%);
+      color: #052e16;
+      border: 4px solid #15803d; position: relative;
+      box-shadow: 0 7px 0 #14532d, 0 10px 16px rgba(0,0,0,0.18);
+      clip-path: polygon(50% 50%, 100% 25%, 100% 100%, 0% 100%, 0% 0%, 100% 0%, 100% 12%);
+      transition: transform 0.2s;
+    }
+    .pad.missing {
+      background: radial-gradient(circle at 35% 35%, #fef08a 0%, #facc15 65%, #eab308 100%);
+      border-color: #ca8a04; color: #713f12;
+      box-shadow: 0 7px 0 #a16207, 0 10px 18px rgba(202, 138, 4, 0.35);
+      clip-path: none;
+    }
+    .pad.empty {
+      background: rgba(255, 255, 255, 0.35);
+      border: 3px dashed rgba(255, 255, 255, 0.75);
+      color: #ffffff;
+      box-shadow: none;
+      clip-path: none;
+    }
+    .frog-char {
+      position: absolute;
+      top: -46px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 66px;
+      height: 58px;
+      pointer-events: none;
+      filter: drop-shadow(0 5px 4px rgba(0,0,0,0.22));
+      animation: frogBounce 1.1s infinite ease-in-out;
+    }
+    @keyframes frogBounce {
+      0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
+      50% { transform: translateX(-50%) translateY(-10px) scale(1.06); }
+    }
 
     .missing-mode-wrap { display: none; flex-direction: column; align-items: center; width: 100%; }
     .missing-mode-track { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; background: linear-gradient(135deg, #fef3c7, #fed7aa); padding: 24px 18px; border-radius: 32px; width: 100%; margin-bottom: 20px; border: 4px solid #fde68a; box-shadow: 0 12px 28px rgba(245, 158, 11, 0.2); }
@@ -146,12 +600,88 @@
     @keyframes chestWiggle { 0%, 100% { transform: scale(1) rotate(0deg); } 25% { transform: scale(1.06) rotate(-3deg); } 75% { transform: scale(1.06) rotate(3deg); } }
     .toy-block .chest-icon { font-size: 1.1rem; margin-bottom: -2px; }
 
+    /* 🚂 TREN MODU (ÖZEL SVG BUHARLI LOKOMOTİF & RENKLİ TEKERLEKLİ VAGONLAR) */
     .train-wrap { display: none; flex-direction: column; align-items: center; width: 100%; }
-    .train-track { width: 100%; overflow-x: auto; background: linear-gradient(135deg, #fef08a, #fde047); border: 4px solid #fef9c3; border-radius: 30px; padding: 24px 16px; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; box-shadow: 0 12px 24px rgba(234, 179, 8, 0.2); }
-    .train-loco { font-size: 3.5rem; margin-right: 6px; }
-    .wagon { min-width: 74px; height: 74px; background: #3b82f6; color: #ffffff; border: 3px solid #1d4ed8; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; font-weight: 800; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-    .wagon.missing { background: #fef08a; border-color: #ca8a04; color: #854d0e; }
-    .wagon.empty { background: #e2e8f0; border-color: #cbd5e1; color: #94a3b8; }
+    .train-track {
+      width: 100%; overflow-x: auto;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 65%, #86efac 65%, #4ade80 100%);
+      border: 5px solid #fef08a; border-radius: 32px;
+      padding: 28px 20px 36px 20px;
+      margin-bottom: 18px; display: flex; align-items: flex-end; justify-content: center;
+      flex-wrap: wrap; gap: 6px;
+      box-shadow: 0 14px 28px rgba(14, 165, 233, 0.22);
+      position: relative;
+    }
+    .train-track::after {
+      content: "";
+      position: absolute;
+      left: 16px; right: 16px; bottom: 14px;
+      height: 12px;
+      background: repeating-linear-gradient(90deg, #78350f 0 16px, transparent 16px 32px);
+      border-top: 4px solid #64748b;
+      border-bottom: 4px solid #475569;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .train-loco-svg {
+      width: 126px; height: 98px;
+      margin-right: 4px;
+      position: relative; z-index: 2;
+      filter: drop-shadow(0 6px 6px rgba(0,0,0,0.18));
+      flex-shrink: 0;
+    }
+    .smoke-puff {
+      animation: smokeRise 2.2s infinite ease-out;
+      transform-origin: center;
+    }
+    .smoke-puff.p2 { animation-delay: 0.7s; }
+    .smoke-puff.p3 { animation-delay: 1.4s; }
+    @keyframes smokeRise {
+      0% { opacity: 0.9; transform: translateY(0) scale(0.7); }
+      100% { opacity: 0; transform: translateY(-22px) scale(1.4); }
+    }
+    .wagon-unit {
+      display: flex; align-items: center; position: relative; z-index: 2;
+      margin-bottom: 4px;
+    }
+    .wagon-coupler {
+      width: 10px; height: 7px; background: #334155; border-radius: 3px;
+      margin-right: -2px;
+    }
+    .wagon {
+      min-width: 78px; height: 72px;
+      color: #ffffff;
+      border: 3px solid rgba(255,255,255,0.65);
+      border-top: 8px solid rgba(0,0,0,0.2);
+      border-radius: 16px 16px 10px 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.9rem; font-weight: 900;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.25);
+      position: relative;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.2);
+    }
+    .wagon::before, .wagon::after {
+      content: "";
+      position: absolute; bottom: -14px;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: radial-gradient(circle, #cbd5e1 30%, #1e293b 35%, #0f172a 100%);
+      border: 2px solid #475569;
+    }
+    .wagon::before { left: 10px; }
+    .wagon::after { right: 10px; }
+    .wagon.c0 { background: linear-gradient(180deg, #fb7185, #e11d48); }
+    .wagon.c1 { background: linear-gradient(180deg, #2dd4bf, #0d9488); }
+    .wagon.c2 { background: linear-gradient(180deg, #fb923c, #ea580c); }
+    .wagon.c3 { background: linear-gradient(180deg, #a78bfa, #7c3aed); }
+    .wagon.c4 { background: linear-gradient(180deg, #34d399, #059669); }
+    .wagon.missing {
+      background: linear-gradient(180deg, #fef08a, #facc15);
+      border-color: #ca8a04; color: #713f12; text-shadow: none;
+    }
+    .wagon.empty {
+      background: linear-gradient(180deg, #f1f5f9, #cbd5e1);
+      border-color: #94a3b8; color: #64748b; text-shadow: none;
+    }
 
     .basket-wrap { display: none; flex-direction: column; align-items: center; width: 100%; }
     .orchard { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; background: linear-gradient(135deg, #bbf7d0, #86efac); padding: 22px; border-radius: 30px; border: 4px solid #dcfce7; width: 100%; margin-bottom: 18px; box-shadow: 0 12px 24px rgba(34, 197, 94, 0.2); }
@@ -162,39 +692,233 @@
     .touch-fruit.counted { background: #bbf7d0; box-shadow: 0 0 4px #22c55e; }
     .basket .basket-total { font-weight: 800; font-size: 1.5rem; color: #9a3412; background: #ffedd5; width: 100%; text-align: center; border-radius: 12px; padding: 2px 0; }
 
-    .balloon-sky { width: 100%; height: 380px; background: linear-gradient(180deg, #bae6fd, #e0f2fe); border-radius: 30px; position: relative; overflow: hidden; border: 4px solid #7dd3fc; display: none; box-shadow: 0 12px 24px rgba(56, 189, 248, 0.2); }
-    .sky-header { position: absolute; top: 12px; left: 16px; font-size: 1.5rem; font-weight: 800; color: #0369a1; }
-    .balloon { position: absolute; width: 88px; height: 102px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; display: flex; align-items: center; justify-content: center; font-size: 1.9rem; font-weight: 800; color: #fff; cursor: pointer; box-shadow: inset -5px -5px 10px rgba(0,0,0,0.18), 0 8px 12px rgba(0,0,0,0.1); transition: transform 0.15s, opacity 0.2s; }
+    /* 🎈 BALON MODU (BÜYÜK, PARLAK VE YÜKSEK SEÇİCİLİKLİ BALONLAR) */
+    .balloon-sky {
+      width: 100%; height: 430px;
+      background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 55%, #e0f2fe 100%);
+      border-radius: 32px; position: relative; overflow: hidden;
+      border: 5px solid #38bdf8; display: none;
+      box-shadow: inset 0 8px 20px rgba(255,255,255,0.45), 0 14px 28px rgba(56, 189, 248, 0.25);
+    }
+    .sky-header {
+      position: absolute; top: 14px; left: 20px; z-index: 5;
+      font-size: 1.7rem; font-weight: 900; color: #0369a1;
+      background: rgba(255,255,255,0.88); padding: 6px 18px; border-radius: 18px;
+      border: 2px solid #7dd3fc;
+    }
+    .balloon {
+      position: absolute;
+      width: 120px; height: 145px;
+      border-radius: 50% 50% 48% 48% / 42% 42% 58% 58%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.6rem; font-weight: 900; color: #ffffff;
+      text-shadow: 0 3px 6px rgba(0,0,0,0.35);
+      cursor: pointer;
+      box-shadow: inset -12px -12px 22px rgba(0,0,0,0.22), inset 10px 10px 20px rgba(255,255,255,0.35), 0 12px 20px rgba(0,0,0,0.16);
+      transition: transform 0.15s, opacity 0.2s;
+      animation: balloonFloat 3.2s infinite ease-in-out alternate;
+      z-index: 3;
+    }
+    .balloon::before {
+      content: "";
+      position: absolute;
+      top: 18px; left: 22px;
+      width: 26px; height: 42px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.42);
+      transform: rotate(-22deg);
+      pointer-events: none;
+    }
+    .balloon::after {
+      content: "";
+      position: absolute;
+      bottom: -10px; left: 50%;
+      transform: translateX(-50%);
+      width: 18px; height: 12px;
+      background: inherit;
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      pointer-events: none;
+    }
+    .balloon-string {
+      position: absolute;
+      bottom: -58px; left: 50%;
+      transform: translateX(-50%);
+      width: 24px; height: 52px;
+      pointer-events: none;
+    }
+    @keyframes balloonFloat {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-16px); }
+    }
 
     .spy-wrap { display: none; flex-direction: column; align-items: center; width: 100%; }
-    .spy-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; width: 100%; max-width: 480px; }
-    .btn-spy { height: 85px; font-size: 2.3rem; font-weight: 800; background: #fef08a; color: #713f12; border: 4px solid #eab308; border-radius: 22px; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.06); }
+    .spy-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; width: 100%; max-width: 520px; }
+    .btn-spy {
+      height: 90px; font-size: 2.4rem; font-weight: 900;
+      background: linear-gradient(180deg, #fef08a, #fde047); color: #713f12;
+      border: 4px solid #eab308; border-radius: 22px; cursor: pointer;
+      box-shadow: 0 7px 0 #ca8a04;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .btn-spy:active { transform: translateY(5px); box-shadow: 0 2px 0 #ca8a04; }
 
+    /* --- YENİ OYUN: SIRALI ÇARPIM TABLOSU --- */
+    .mult-wrap {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .mult-stage-card {
+      width: 100%;
+      background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 50%, #fae8ff 100%);
+      border: 4px solid #a5b4fc;
+      border-radius: 32px;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 14px 28px rgba(79, 70, 229, 0.18);
+    }
+    .mult-progress-label {
+      font-size: 1.2rem; font-weight: 800; color: #4338ca;
+      background: rgba(255,255,255,0.85); padding: 6px 18px; border-radius: 16px;
+      border: 2px solid #c7d2fe;
+    }
+    .mult-equation-main {
+      font-size: clamp(2.8rem, 6vw, 4.4rem);
+      font-weight: 900;
+      color: #312e81;
+      background: #ffffff;
+      padding: 20px 44px;
+      border-radius: 28px;
+      border: 4px solid #818cf8;
+      box-shadow: 0 8px 0 #6366f1, 0 16px 28px rgba(79, 70, 229, 0.2);
+      letter-spacing: 3px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .mult-qmark {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 82px; height: 82px; border-radius: 20px;
+      background: linear-gradient(180deg, #fef08a, #facc15);
+      color: #854d0e; border: 3px solid #ca8a04;
+      box-shadow: inset 0 3px 6px rgba(0,0,0,0.1);
+    }
+    .mult-history-grid {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+      width: 100%; max-width: 980px;
+    }
+    .mult-mini-card {
+      min-width: 112px; padding: 10px 14px; border-radius: 16px;
+      font-size: 1.15rem; font-weight: 900; text-align: center;
+      background: #ffffff; color: #166534; border: 3px solid #4ade80;
+      box-shadow: 0 4px 0 #22c55e;
+    }
+    .mult-mini-card.current {
+      background: #fef9c3; color: #854d0e; border-color: #eab308;
+      box-shadow: 0 4px 0 #ca8a04; transform: scale(1.06);
+    }
+    .mult-mini-card.upcoming {
+      background: #f1f5f9; color: #94a3b8; border-color: #cbd5e1;
+      box-shadow: 0 3px 0 #cbd5e1;
+    }
+
+    /* --- ŞIK BUTONLARI (3D) --- */
     .choices-container { display: flex; flex-direction: column; align-items: center; width: 100%; gap: 12px; }
-    .btn-grid-row { display: grid; gap: 14px; width: 100%; max-width: 540px; }
-    .btn-grid-row.two-opts { grid-template-columns: repeat(2, 1fr); max-width: 380px; }
-    .btn-grid-row.three-opts { grid-template-columns: repeat(3, 1fr); max-width: 520px; }
-    .btn-grid-row.four-opts { grid-template-columns: repeat(4, 1fr); max-width: 620px; }
-    .btn-choice { height: 82px; font-size: 2.2rem; font-weight: 800; background: #7c3aed; color: #fff; border: none; border-radius: 22px; box-shadow: 0 6px 0 #5b21b6; cursor: pointer; transition: transform 0.1s, border 0.2s; }
-    .btn-choice:active { transform: translateY(4px); box-shadow: none; }
+    .btn-grid-row { display: grid; gap: 16px; width: 100%; max-width: 640px; }
+    .btn-grid-row.two-opts { grid-template-columns: repeat(2, 1fr); max-width: 440px; }
+    .btn-grid-row.three-opts { grid-template-columns: repeat(3, 1fr); max-width: 580px; }
+    .btn-grid-row.four-opts { grid-template-columns: repeat(4, 1fr); max-width: 700px; }
+
+    .btn-choice {
+      height: 88px; font-size: 2.35rem; font-weight: 900;
+      background: linear-gradient(180deg, #8b5cf6, #7c3aed); color: #fff;
+      border: 3px solid #6d28d9; border-radius: 22px;
+      box-shadow: inset 0 3px 0 rgba(255,255,255,0.35), 0 7px 0 #4c1d95, 0 10px 18px rgba(109, 40, 217, 0.25);
+      cursor: pointer; transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .btn-choice:nth-child(4n+1) {
+      background: linear-gradient(180deg, #38bdf8, #0284c7); border-color: #0369a1;
+      box-shadow: inset 0 3px 0 rgba(255,255,255,0.35), 0 7px 0 #075985, 0 10px 18px rgba(2,132,199,0.28);
+    }
+    .btn-choice:nth-child(4n+2) {
+      background: linear-gradient(180deg, #a78bfa, #7c3aed); border-color: #6d28d9;
+      box-shadow: inset 0 3px 0 rgba(255,255,255,0.35), 0 7px 0 #4c1d95, 0 10px 18px rgba(109,40,217,0.28);
+    }
+    .btn-choice:nth-child(4n+3) {
+      background: linear-gradient(180deg, #fb923c, #ea580c); border-color: #c2410c;
+      box-shadow: inset 0 3px 0 rgba(255,255,255,0.35), 0 7px 0 #7c2d12, 0 10px 18px rgba(234,88,12,0.28);
+    }
+    .btn-choice:nth-child(4n+4) {
+      background: linear-gradient(180deg, #34d399, #059669); border-color: #047857;
+      box-shadow: inset 0 3px 0 rgba(255,255,255,0.35), 0 7px 0 #064e3b, 0 10px 18px rgba(5,150,105,0.28);
+    }
+    .btn-choice:active { transform: translateY(5px); box-shadow: 0 2px 0 rgba(0,0,0,0.3); }
     .btn-choice.glow-hint { animation: pulseHint 0.8s infinite alternate; border: 6px solid #facc15 !important; background: #ca8a04 !important; }
     @keyframes pulseHint { 0% { transform: scale(1); } 100% { transform: scale(1.08); } }
-    .btn-choice.shake { animation: shake 0.3s; background: #ef4444; box-shadow: 0 6px 0 #b91c1c; }
+    .btn-choice.shake { animation: shake 0.3s; background: #ef4444 !important; border-color: #b91c1c !important; box-shadow: 0 6px 0 #991b1b !important; }
     @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
     .feedback-toast { min-height: 40px; font-size: 1.35rem; font-weight: 800; color: #9a3412; background: #ffedd5; border: 2px solid #fed7aa; padding: 8px 22px; border-radius: 18px; margin-top: 10px; text-align: center; display: none; box-shadow: 0 4px 10px rgba(234, 88, 12, 0.15); }
 
-    .win-modal { display: none; text-align: center; background: rgba(255, 255, 255, 0.98); padding: 42px 32px; border-radius: 36px; box-shadow: 0 20px 40px rgba(0,0,0,0.15); width: 100%; max-width: 480px; border: 4px solid #facc15; }
+    .win-modal {
+      display: none; text-align: center; background: rgba(255, 255, 255, 0.98);
+      padding: 42px 32px; border-radius: 36px; box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+      width: 100%; max-width: 500px; border: 4px solid #facc15;
+    }
     .win-stars { font-size: 3.8rem; margin-bottom: 12px; }
     .win-title { color: #15803d; font-size: 2.8rem; font-weight: 900; margin: 0 0 10px 0; }
     .win-sub { color: #475569; font-size: 1.5rem; font-weight: 800; margin-bottom: 24px; }
 
-    .teacher-panel { display: none; width: 100%; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px); border-radius: 28px; padding: 26px; border: 2px solid rgba(255, 255, 255, 0.8); box-shadow: 0 12px 28px rgba(99, 102, 241, 0.1); }
-    
-    .teacher-tab-btn { background: #f1f5f9; color: #475569; font-size: 1.15rem; padding: 10px 20px; font-weight: 800; border: 2px solid #cbd5e1; border-radius: 16px; cursor: pointer; transition: all 0.2s; }
-    .teacher-tab-btn.active { background: #2563eb; color: #ffffff; border-color: #1d4ed8; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3); }
+    /* --- ÖĞRETMEN PANELİ --- */
+    .teacher-panel {
+      display: none; width: 100%; background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px); border-radius: 28px; padding: 26px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 12px 28px rgba(99, 102, 241, 0.12);
+    }
+    .teacher-tab-btn {
+      background: linear-gradient(180deg, #f8fafc, #e2e8f0); color: #334155;
+      font-size: 1.1rem; padding: 11px 20px; font-weight: 800;
+      border: 2px solid #cbd5e1; border-radius: 16px; cursor: pointer;
+      box-shadow: 0 5px 0 #94a3b8;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .teacher-tab-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #94a3b8; }
+    .teacher-tab-btn.active {
+      background: linear-gradient(180deg, #3b82f6, #2563eb); color: #ffffff;
+      border-color: #1d4ed8; box-shadow: 0 5px 0 #1e40af;
+    }
 
-    /* Ödev Modülü (Öğretmen) */
+    /* ÖĞRETMEN ROZET YÖNETİMİ */
+    .badge-manager-box {
+      background: #fffbeb; border: 3px solid #fcd34d; border-radius: 22px;
+      padding: 20px; margin-bottom: 20px;
+    }
+    .badge-manager-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 12px; margin-top: 14px;
+    }
+    .teacher-badge-toggle {
+      padding: 14px 12px; border-radius: 18px; font-size: 1.1rem; font-weight: 900;
+      border: 3px solid #cbd5e1; background: linear-gradient(180deg, #ffffff, #f1f5f9);
+      color: #475569; cursor: pointer;
+      box-shadow: 0 5px 0 #94a3b8;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .teacher-badge-toggle:active { transform: translateY(4px); box-shadow: 0 1px 0 #94a3b8; }
+    .teacher-badge-toggle.earned {
+      background: linear-gradient(180deg, #fef08a, #facc15); color: #78350f;
+      border-color: #eab308; box-shadow: 0 5px 0 #ca8a04;
+    }
+
+    /* ÖDEV MODÜLÜ (ÖĞRETMEN) */
     .hw-create-section { background: #fdf4ff; border: 2px solid #f0abfc; border-radius: 20px; padding: 18px; margin-bottom: 22px; }
     .hw-create-title { font-size: 1.3rem; font-weight: 800; color: #a21caf; margin: 0 0 12px 0; }
     .hw-inputs { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 14px; }
@@ -207,7 +931,7 @@
     .stat-card { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 18px; padding: 14px; text-align: center; }
     .stat-card .val { font-size: 2.1rem; font-weight: 800; color: #2563eb; }
     .stat-card .lbl { font-size: 0.95rem; font-weight: 700; color: #64748b; margin-top: 4px; }
-    .data-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 1.1rem; }
+    .data-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 1.05rem; }
     .data-table th, .data-table td { border: 1px solid #cbd5e1; padding: 10px 12px; text-align: left; }
     .data-table th { background: #f1f5f9; color: #334155; font-weight: 800; }
     .attempts-log-section { margin-top: 22px; background: #f0fdf4; border: 2px solid #86efac; border-radius: 20px; padding: 18px; }
@@ -220,10 +944,45 @@
     .note-item { background: #ffffff; border: 1px solid #fde68a; border-radius: 12px; padding: 12px 14px; font-size: 1.05rem; margin-top: 8px; }
     .backup-section { margin-top: 22px; background: #f8fafc; border: 2px dashed #94a3b8; border-radius: 20px; padding: 18px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
     .backup-btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
-    .btn-backup { padding: 10px 18px; font-size: 1rem; font-weight: 800; border: none; border-radius: 14px; cursor: pointer; color: #fff; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-    .btn-export { background: #0f766e; }
-    .btn-import { background: #4338ca; }
-    .btn-print-report { padding: 10px 20px; font-size: 1.05rem; font-weight: 800; background: #0284c7; color: #fff; border: none; border-radius: 14px; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25); }
+    .btn-backup {
+      padding: 10px 18px; font-size: 1rem; font-weight: 800; border: none; border-radius: 14px;
+      cursor: pointer; color: #fff; display: flex; align-items: center; gap: 6px;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .btn-export { background: linear-gradient(180deg, #14b8a6, #0f766e); box-shadow: 0 5px 0 #115e59; }
+    .btn-export:active { transform: translateY(4px); box-shadow: 0 1px 0 #115e59; }
+    .btn-import { background: linear-gradient(180deg, #6366f1, #4338ca); box-shadow: 0 5px 0 #312e81; }
+    .btn-import:active { transform: translateY(4px); box-shadow: 0 1px 0 #312e81; }
+    .btn-print-report {
+      padding: 10px 20px; font-size: 1.05rem; font-weight: 800;
+      background: linear-gradient(180deg, #0ea5e9, #0284c7); color: #fff;
+      border: none; border-radius: 14px; cursor: pointer;
+      display: flex; align-items: center; gap: 8px; box-shadow: 0 5px 0 #0369a1;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .btn-print-report:active { transform: translateY(4px); box-shadow: 0 1px 0 #0369a1; }
+
+    /* --- ÖZEL BİLDİRİM & ONAY PENCERESİ (alert/confirm yerine) --- */
+    .custom-dialog-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px); display: none; align-items: center;
+      justify-content: center; z-index: 9999; padding: 16px;
+    }
+    .custom-dialog-box {
+      background: #ffffff; border: 3px solid #cbd5e1; border-radius: 26px;
+      padding: 26px; max-width: 440px; width: 100%; text-align: center;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+    }
+    .custom-dialog-msg { font-size: 1.2rem; font-weight: 800; color: #1e293b; margin-bottom: 20px; line-height: 1.4; }
+    .custom-dialog-actions { display: flex; gap: 12px; justify-content: center; }
+
+    @media (max-width: 640px) {
+      body { padding: 8px; }
+      .welcome-card { padding: 28px 18px; }
+      .btn-fs-corner { position: static; margin-bottom: 6px; }
+      .mult-equation-main { padding: 16px 20px; gap: 8px; }
+      .mult-qmark { min-width: 60px; height: 60px; }
+    }
   </style>
 </head>
 <body>
@@ -234,6 +993,14 @@
     <span class="math-symbol" style="top: 45%; left: 5%; font-size: 4.5rem; color: #ec4899;">×</span>
     <span class="math-symbol" style="top: 60%; right: 8%; font-size: 5rem; color: #10b981;">÷</span>
     <span class="math-symbol" style="top: 78%; left: 14%; font-size: 4.2rem; color: #f59e0b;">5 10 15</span>
+  </div>
+
+  <!-- ÖZEL BİLDİRİM / ONAY MODALI -->
+  <div class="custom-dialog-overlay" id="customDialogOverlay">
+    <div class="custom-dialog-box">
+      <div class="custom-dialog-msg" id="customDialogMsg"></div>
+      <div class="custom-dialog-actions" id="customDialogActions"></div>
+    </div>
   </div>
 
   <!-- 1. GİRİŞ EKRANI -->
@@ -249,7 +1016,9 @@
           <select class="styled-select" id="welcomeStudentSelect" style="width:100%;" onchange="syncStudentFromWelcome()"></select>
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
-          <div style="flex: 1; height: 1px; background: #cbd5e1;"></div><span style="font-weight: 800; color: #94a3b8; font-size: 0.95rem;">VEYA YENİ ÖĞRENCİ EKLE</span><div style="flex: 1; height: 1px; background: #cbd5e1;"></div>
+          <div style="flex: 1; height: 1px; background: #cbd5e1;"></div>
+          <span style="font-weight: 800; color: #94a3b8; font-size: 0.95rem;">VEYA YENİ ÖĞRENCİ EKLE</span>
+          <div style="flex: 1; height: 1px; background: #cbd5e1;"></div>
         </div>
         <div class="start-row">
           <div style="display: flex; gap: 8px;">
@@ -264,7 +1033,21 @@
 
   <!-- 2. ANA OYUN ALANI -->
   <div class="app-shell" id="mainAppShell">
-    
+
+    <!-- TAM EKRAN ODAK ÜST ÇUBUĞU -->
+    <div class="fs-focus-toolbar" id="fsFocusToolbar">
+      <div class="fs-toolbar-left">
+        <span class="fs-mode-badge" id="fsModeBadge">🐸 Zıplama</span>
+        <span class="fs-step-badge" id="fsStepBadge">2'şer İleri</span>
+        <span class="timer-pill" id="fsTimerLabel">⏱️ 0 sn</span>
+      </div>
+      <div class="fs-toolbar-right">
+        <button class="btn-recall-standalone" id="fsBtnRecall" onclick="playRecallSequence()">🎧 Hatırla</button>
+        <button class="btn-restart-standalone" onclick="replayCurrentGame()">🔄 Yeniden Başlat</button>
+        <button class="btn-exit-fs" onclick="toggleFullScreen()">🗗 Tam Ekrandan Çık</button>
+      </div>
+    </div>
+
     <div class="student-main-bar">
       <div class="student-group">
         <button class="btn-action-sm btn-home" onclick="goToWelcomeScreen()">🏠 Giriş</button>
@@ -283,6 +1066,12 @@
       </div>
     </div>
 
+    <!-- EGE'NİN ROZETLERİ (ANA EKRAN VİTRİNİ) -->
+    <div class="badges-showcase-bar" id="studentBadgesBar">
+      <div class="badges-bar-title" id="studentBadgesTitle">🏅 Ege'nin Rozetleri:</div>
+      <div class="badges-pill-list" id="studentBadgesList"></div>
+    </div>
+
     <!-- ÖĞRENCİ ÖDEV WIDGET'I -->
     <div class="hw-widget" id="studentHomeworkWidget">
       <h3 class="hw-title">📝 Günlük Görevlerim (Ödev)</h3>
@@ -291,7 +1080,7 @@
         <label>👨‍👩‍👧 Veli Notu (Öğretmene İletmek İstedikleriniz):</label>
         <div style="display: flex; gap: 8px;">
           <input type="text" class="styled-input" id="parentNoteInput" placeholder="Buraya yazabilirsiniz..." style="flex:1; border-color: #fcd34d;">
-          <button class="btn-action-sm" style="background:#d97706; color:#fff;" onclick="saveParentNote()">Kaydet</button>
+          <button class="btn-action-sm" style="background:linear-gradient(180deg,#f59e0b,#d97706); color:#fff; box-shadow:0 5px 0 #92400e;" onclick="saveParentNote()">Kaydet</button>
         </div>
       </div>
     </div>
@@ -322,9 +1111,10 @@
         <button class="mode-pill" onclick="switchView('basket')">🧺 Sepetler</button>
         <button class="mode-pill" onclick="switchView('balloon')">🎈 Balon</button>
         <button class="mode-pill" onclick="switchView('spy')">🕵️ Casus Sayı</button>
-        <!-- YENİ: BASILI TUTULAN ÖĞRETMEN BUTONU -->
+        <button class="mode-pill" onclick="switchView('mult')">✖️ Çarpım Tablosu</button>
+        <!-- 3 SN BASILI TUTULAN ÖĞRETMEN BUTONU -->
         <button class="mode-pill teacher" id="btnTeacherPanel" title="Öğretmen paneline girmek için 3 saniye basılı tutun"
-                onmousedown="startTeacherHold(event)" onmouseup="endTeacherHold(event)" onmouseleave="endTeacherHold(event)" 
+                onmousedown="startTeacherHold(event)" onmouseup="endTeacherHold(event)" onmouseleave="endTeacherHold(event)"
                 ontouchstart="startTeacherHold(event)" ontouchend="endTeacherHold(event)" ontouchcancel="endTeacherHold(event)">
           <div class="fill-bg"></div>
           <span>🔒 Öğretmen Paneli</span>
@@ -338,59 +1128,90 @@
 
     <div class="stage">
       <div class="hop-wrap" id="viewHop"><div class="lily-pond" id="pondContainer"></div></div>
-      <div class="missing-mode-wrap" id="viewMissing"><div style="font-size: 1.35rem; font-weight: 800; color: #b45309; margin-bottom: 12px;" id="missingHeader">🎁 Sihirli sandığın içindeki gizli sayıyı bul!</div><div class="missing-mode-track" id="missingTrack"></div></div>
+      <div class="missing-mode-wrap" id="viewMissing">
+        <div style="font-size: 1.35rem; font-weight: 800; color: #b45309; margin-bottom: 12px;" id="missingHeader">🎁 Sihirli sandığın içindeki gizli sayıyı bul!</div>
+        <div class="missing-mode-track" id="missingTrack"></div>
+      </div>
       <div class="train-wrap" id="viewTrain"><div class="train-track" id="trainTrack"></div></div>
-      <div class="basket-wrap" id="viewBasket"><div style="font-size: 1.35rem; font-weight: 800; color: #166534; margin-bottom: 10px;" id="basketHeader"></div><div class="orchard" id="orchardContainer"></div></div>
+      <div class="basket-wrap" id="viewBasket">
+        <div style="font-size: 1.35rem; font-weight: 800; color: #166534; margin-bottom: 10px;" id="basketHeader"></div>
+        <div class="orchard" id="orchardContainer"></div>
+      </div>
       <div class="balloon-sky" id="viewBalloon"><div class="sky-header" id="balloonHeader">Bul: </div></div>
-      <div class="spy-wrap" id="viewSpy"><div style="font-size: 1.5rem; font-weight: 800; margin-bottom: 16px;" id="spyHeader">Casusu yakala!</div><div class="spy-grid" id="spyGrid"></div></div>
+      <div class="spy-wrap" id="viewSpy">
+        <div style="font-size: 1.5rem; font-weight: 800; margin-bottom: 16px;" id="spyHeader">Casusu yakala!</div>
+        <div class="spy-grid" id="spyGrid"></div>
+      </div>
+
+      <!-- YENİ: SIRALI ÇARPIM TABLOSU SAHNESİ -->
+      <div class="mult-wrap" id="viewMult">
+        <div class="mult-stage-card">
+          <div class="mult-progress-label" id="multProgressLabel">2'ler Çarpım Tablosu (1 / 10)</div>
+          <div class="mult-equation-main" id="multEquationMain">
+            <span>2 × 1 =</span>
+            <span class="mult-qmark">?</span>
+          </div>
+          <div class="mult-history-grid" id="multHistoryGrid"></div>
+        </div>
+      </div>
+
       <div class="choices-container" id="choicesContainer"><div class="btn-grid-row three-opts" id="choicesButtons"></div></div>
       <div class="feedback-toast" id="feedbackToast">Hayır, tekrar dene! 😊</div>
-      
+
       <div class="win-modal" id="modalWin">
-        <div class="win-stars">⭐ 🏆 ⭐</div><h1 class="win-title">HARİKA!</h1><div class="win-sub">Tebrikler, Çok Başarılıydın! 🎉</div>
-        <button class="btn-choice" style="width: 100%; height: 75px; font-size: 1.6rem; background: #16a34a; box-shadow: 0 5px 0 #15803d;" onclick="replayCurrentGame()">Hemen Tekrar Oyna 🔁</button>
+        <div class="win-stars">⭐ 🏆 ⭐</div>
+        <h1 class="win-title">HARİKA!</h1>
+        <div class="win-sub">Tebrikler, Çok Başarılıydın! 🎉</div>
+        <button class="btn-choice" style="width: 100%; height: 75px; font-size: 1.6rem; background: linear-gradient(180deg,#22c55e,#16a34a); border-color:#15803d; box-shadow: 0 6px 0 #14532d;" onclick="replayCurrentGame()">Hemen Tekrar Oyna 🔁</button>
       </div>
 
       <div class="win-modal" id="modalHomeworkWin" style="border-color: #a21caf;">
-        <div class="win-stars">🌟 🏅 🌟</div><h1 class="win-title" style="color:#a21caf;">MUHTEŞEM!</h1><div class="win-sub" style="color:#86198f;">Bugünkü Tüm Ödevlerini Bitirdin! 🥳</div>
-        <button class="btn-choice" style="width: 100%; height: 75px; font-size: 1.6rem; background: #c026d3; box-shadow: 0 5px 0 #86198f;" onclick="closeHomeworkModal()">Kapat ❌</button>
+        <div class="win-stars">🌟 🏅 🌟</div>
+        <h1 class="win-title" style="color:#a21caf;">MUHTEŞEM!</h1>
+        <div class="win-sub" style="color:#86198f;">Bugünkü Tüm Ödevlerini Bitirdin! 🥳</div>
+        <button class="btn-choice" style="width: 100%; height: 75px; font-size: 1.6rem; background: linear-gradient(180deg,#d946ef,#c026d3); border-color:#a21caf; box-shadow: 0 6px 0 #86198f;" onclick="closeHomeworkModal()">Kapat ❌</button>
       </div>
 
       <!-- ÖĞRETMEN PANELİ -->
       <div class="teacher-panel" id="viewTeacher">
-        
-        <!-- ÖĞRETMEN ÜST MENÜSÜ -->
         <div style="display: flex; gap: 10px; margin-bottom: 24px; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; flex-wrap: wrap;">
           <h2 style="margin: 0; font-size: 1.5rem; width:100%; color:#1e293b;" id="teacherPanelTitle">📊 Öğrenci Analizi</h2>
           <button class="teacher-tab-btn active" id="tabBtnAnalytics" onclick="showTeacherTab('analytics')">📊 Analizler ve Ayarlar</button>
+          <button class="teacher-tab-btn" id="tabBtnBadges" onclick="showTeacherTab('badges')">🏅 Rozet Yönetimi</button>
           <button class="teacher-tab-btn" id="tabBtnHomework" onclick="showTeacherTab('homework')">📝 Ödev Yönetimi</button>
           <button class="btn-print-report" style="margin-left: auto;" onclick="printActivityReport()">📄 PDF Rapor</button>
         </div>
 
-        <!-- 1. BÖLÜM: ANALİZ VE AYARLAR SEKRESİ -->
+        <!-- 1. SEKME: ANALİZ VE AYARLAR -->
         <div id="teacherTabAnalytics">
           <div class="backup-section" style="margin-top:0;">
-            <div><strong style="font-size: 1.15rem; color: #334155;">💾 Veri Güvenliği & Tablet Aktarımı</strong><div style="font-size: 0.95rem; color: #64748b; margin-top: 4px;">Ödevleri ve kayıtları dosyayla aktarın.</div></div>
+            <div>
+              <strong style="font-size: 1.15rem; color: #334155;">💾 Veri Güvenliği & Tablet Aktarımı</strong>
+              <div style="font-size: 0.95rem; color: #64748b; margin-top: 4px;">Rozetleri, ödevleri ve kayıtları dosyayla aktarın.</div>
+            </div>
             <div class="backup-btn-group">
               <button class="btn-backup btn-export" onclick="exportDataBackup()">📥 Yedeği İndir</button>
               <label class="btn-backup btn-import" style="cursor: pointer;">📤 Yedekten Yükle <input type="file" id="backupFileInput" accept=".json" style="display: none;" onchange="importDataBackup(event)"></label>
             </div>
           </div>
-          
+
           <div class="stat-card-row" style="margin-top: 18px;">
             <div class="stat-card"><div class="val" id="statCompleted">0</div><div class="lbl">Tamamlanan Toplam Tur</div></div>
             <div class="stat-card"><div class="val" id="statAvgTime">0 sn</div><div class="lbl">Ortalama Süre</div></div>
             <div class="stat-card"><div class="val" id="statTotalErrors">0</div><div class="lbl">Genel Hata Sayısı</div></div>
           </div>
+
           <h3 style="font-size: 1.25rem; margin-bottom: 6px;">Genel Takıldığı Kritik Sayılar:</h3>
           <table class="data-table">
             <thead><tr><th>Ritmik Sayma</th><th>Hedef Sayı</th><th>Basılan Yanlış</th><th>Hata Tekrarı</th></tr></thead>
             <tbody id="errorTableBody"><tr><td colspan="4" style="text-align:center; color:#94a3b8;">Henüz hata kaydı yok.</td></tr></tbody>
           </table>
+
           <div class="attempts-log-section">
             <h3 style="margin: 0 0 10px 0; font-size: 1.3rem; color:#166534;">🤖 Deneme Bazlı Sistem Yorumları:</h3>
             <div class="attempt-card-list" id="attemptCardsContainer"><div style="color:#64748b;">Henüz tamamlanmış bir deneme bulunmuyor.</div></div>
           </div>
+
           <div class="notes-section">
             <h3 style="margin: 0 0 8px 0; font-size: 1.3rem; color:#92400e;">📝 Öğretmen Gözlem Notları:</h3>
             <textarea class="note-input" id="teacherNoteInput" placeholder="Bu denemeyle ilgili bireysel gözleminizi yazın..."></textarea>
@@ -399,17 +1220,29 @@
           </div>
         </div>
 
-        <!-- 2. BÖLÜM: ÖDEV SEKRESİ (Ayrı Sayfa) -->
+        <!-- 2. SEKME: ÖĞRETMEN KONTROLLÜ ROZET YÖNETİMİ -->
+        <div id="teacherTabBadges" style="display: none;">
+          <div class="badge-manager-box">
+            <h3 style="margin: 0 0 6px 0; font-size: 1.35rem; color: #92400e;">🏅 Öğrenci Rozetleri (Yaptığı Ritmik Saymalar)</h3>
+            <p style="margin: 0; font-size: 1rem; font-weight: 700; color: #b45309;">
+              Öğrencinin başarıyla yaptığı ritmik saymaları işaretleyin. Seçilen rozetler anında ana ekranda görünecektir.
+            </p>
+            <div class="badge-manager-grid" id="teacherBadgeGrid"></div>
+          </div>
+        </div>
+
+        <!-- 3. SEKME: ÖDEV YÖNETİMİ -->
         <div id="teacherTabHomework" style="display: none;">
           <div class="hw-create-section" style="margin-top:0;">
             <h3 class="hw-create-title">📝 Öğrenciye Yeni Görev Ata</h3>
             <p style="font-size:0.95rem; color:#701a75; margin:0 0 14px 0; font-weight:600;">Seçilen görevler öğrencinin giriş ekranında "Günlük Görevlerim" listesine eklenecektir.</p>
-            
+
             <div class="hw-inputs">
               <div class="hw-input-col">
                 <label>Ritmik Sayma:</label>
                 <select class="styled-select" id="hwStepSelect" style="border-color:#f0abfc;">
-                  <option value="2">2'şer Sayma</option> <option value="3">3'er Sayma</option> <option value="4">4'şer Sayma</option> <option value="5">5'er Sayma</option>
+                  <option value="1">1'er Sayma</option>
+                  <option value="2">2'şer Sayma</option> <option value="3">3'er Sayma</option> <option value="4">4'er Sayma</option> <option value="5">5'er Sayma</option>
                   <option value="6">6'şar Sayma</option> <option value="7">7'şer Sayma</option> <option value="8">8'er Sayma</option> <option value="9">9'ar Sayma</option> <option value="10">10'ar Sayma</option>
                 </select>
               </div>
@@ -418,6 +1251,7 @@
                 <select class="styled-select" id="hwModeSelect" style="border-color:#f0abfc;">
                   <option value="hop">🐸 Zıplama</option> <option value="missing">🎁 Eksik Sayı</option> <option value="train">🚂 Tren</option>
                   <option value="basket">🧺 Sepetler</option> <option value="balloon">🎈 Balon</option> <option value="spy">🕵️ Casus Sayı</option>
+                  <option value="mult">✖️ Çarpım Tablosu</option>
                 </select>
               </div>
               <div class="hw-input-col">
@@ -426,14 +1260,14 @@
                   <option value="1">1 Kez Tamamla</option> <option value="2">2 Kez Tamamla</option> <option value="3">3 Kez Tamamla</option> <option value="5">5 Kez Tamamla</option>
                 </select>
               </div>
-              <button class="btn-action-sm" style="background:#a21caf; color:#fff; height: 42px;" onclick="addHomeworkToTempList()">+ Listeye Ekle</button>
+              <button class="btn-action-sm" style="background:linear-gradient(180deg,#c026d3,#a21caf); color:#fff; box-shadow:0 5px 0 #701a75; height: 44px;" onclick="addHomeworkToTempList()">+ Listeye Ekle</button>
             </div>
 
             <div class="hw-added-list" id="hwTempList"></div>
-            
+
             <div style="display: flex; gap:10px; margin-top: 10px;">
-              <button class="btn-action-sm" style="background:#16a34a; color:#fff; flex:1; font-size:1.1rem; padding:12px;" onclick="saveHomeworkToStudent()">🚀 Ödevi Öğrenciye Ata</button>
-              <button class="btn-action-sm" style="background:#dc2626; color:#fff;" onclick="clearStudentHomework()">Ödevi İptal Et/Sil</button>
+              <button class="btn-action-sm btn-add" style="flex:1; font-size:1.1rem; padding:12px;" onclick="saveHomeworkToStudent()">🚀 Ödevi Öğrenciye Ata</button>
+              <button class="btn-action-sm btn-del" onclick="clearStudentHomework()">Ödevi İptal Et/Sil</button>
             </div>
           </div>
 
@@ -442,29 +1276,70 @@
             <div id="hwTeacherParentNoteView" style="color:#4a044e; font-size:1.1rem; font-weight:600; background:#fef3c7; padding:12px; border-radius:10px;">Henüz not girilmemiş.</div>
           </div>
         </div>
-
       </div>
     </div>
   </div>
 
 <script>
-  const fruitTypes = { 2: '🍒', 3: '🍎', 4: '🍋', 5: '🍓', 6: '🍇', 7: '🍉', 8: '🍊', 9: '🥝', 10: '⭐' };
+  const fruitTypes = { 1: '🍌', 2: '🍒', 3: '🍎', 4: '🍋', 5: '🍓', 6: '🍇', 7: '🍉', 8: '🍊', 9: '🥝', 10: '⭐' };
   const palette = ['#f43f5e', '#06b6d4', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
-  const modeNames = { 'hop': '🐸 Zıplama', 'missing': '🎁 Eksik Sayı', 'train': '🚂 Tren', 'basket': '🧺 Sepetler', 'balloon': '🎈 Balon', 'spy': '🕵️ Casus Sayı' };
+  const stepLabels = { 1: "1'er", 2: "2'şer", 3: "3'er", 4: "4'er", 5: "5'er", 6: "6'şar", 7: "7'şer", 8: "8'er", 9: "9'ar", 10: "10'ar" };
+  const modeNames = {
+    'hop': '🐸 Zıplama',
+    'missing': '🎁 Eksik Sayı',
+    'train': '🚂 Tren',
+    'basket': '🧺 Sepetler',
+    'balloon': '🎈 Balon',
+    'spy': '🕵️ Casus Sayı',
+    'mult': '✖️ Çarpım Tablosu'
+  };
 
-  let currentStep = 3, direction = 'forward', activeView = 'hop', choiceCount = 3;
+  let currentStep = 2, direction = 'forward', activeView = 'hop', choiceCount = 3;
   let isCalmMode = false, isContrastMode = false;
-  let activeSequence = [], currentIndex = 0, consecutiveErrors = 0, roundErrors = []; 
+  let activeSequence = [], currentIndex = 0, consecutiveErrors = 0, roundErrors = [];
   let roundRecallCount = 0;
   let missingShuffledIndices = [], missingCurrentStep = 0, spyCount = 0;
+  let multMultipliers = []; // Çarpım tablosu sırası (1..10 veya 10..1)
   let timerSec = 0, timerHandler = null;
 
   let tempHomeworkList = [];
-  let teacherHoldTimer = null; // 3sn basılı tutma için timer
+  let teacherHoldTimer = null;
+
+  /* --- ÖZEL BİLDİRİM & ONAY PENCERESİ (alert/confirm yerine) --- */
+  function showAppAlert(msg) {
+    const overlay = document.getElementById('customDialogOverlay');
+    document.getElementById('customDialogMsg').textContent = msg;
+    document.getElementById('customDialogActions').innerHTML = `
+      <button class="btn-action-sm btn-home" onclick="closeAppDialog()">Tamam</button>
+    `;
+    overlay.style.display = 'flex';
+  }
+
+  function showAppConfirm(msg, onConfirm) {
+    const overlay = document.getElementById('customDialogOverlay');
+    document.getElementById('customDialogMsg').textContent = msg;
+    const actions = document.getElementById('customDialogActions');
+    actions.innerHTML = '';
+    const btnYes = document.createElement('button');
+    btnYes.className = 'btn-action-sm btn-del';
+    btnYes.textContent = 'Evet';
+    btnYes.onclick = () => { closeAppDialog(); if (typeof onConfirm === 'function') onConfirm(); };
+    const btnNo = document.createElement('button');
+    btnNo.className = 'btn-action-sm btn-home';
+    btnNo.textContent = 'İptal';
+    btnNo.onclick = () => closeAppDialog();
+    actions.appendChild(btnYes);
+    actions.appendChild(btnNo);
+    overlay.style.display = 'flex';
+  }
+
+  function closeAppDialog() {
+    document.getElementById('customDialogOverlay').style.display = 'none';
+  }
 
   /* --- 3 SANİYE ÖĞRETMEN KİLİDİ --- */
   function startTeacherHold(e) {
-    if(e.type === 'touchstart') e.preventDefault();
+    if (e.type === 'touchstart') e.preventDefault();
     const btn = document.getElementById('btnTeacherPanel');
     btn.classList.add('filling');
     teacherHoldTimer = setTimeout(() => {
@@ -474,36 +1349,70 @@
   }
 
   function endTeacherHold(e) {
-    if(e.type === 'touchend' || e.type === 'touchcancel') e.preventDefault();
+    if (e.type === 'touchend' || e.type === 'touchcancel') e.preventDefault();
     const btn = document.getElementById('btnTeacherPanel');
     btn.classList.remove('filling');
     clearTimeout(teacherHoldTimer);
   }
 
+  /* --- TAM EKRAN ODAK MODU KONTROLÜ --- */
   function toggleFullScreen() {
+    const isFocus = document.body.classList.contains('focus-fullscreen');
     const doc = window.document, docEl = doc.documentElement;
     const requestFS = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
     const cancelFS = doc.exitFullscreen || doc.mozCancelFullScreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
-    const isFS = !!(doc.fullscreenElement || doc.mozFullScreenElement || doc.webkitFullscreenElement || doc.msFullscreenElement);
-    if (!isFS) { if (requestFS) requestFS.call(docEl).catch(err => console.log('Tam ekran engellendi:', err)); } 
-    else { if (cancelFS) cancelFS.call(doc); }
+    const isBrowserFS = !!(doc.fullscreenElement || doc.mozFullScreenElement || doc.webkitFullscreenElement || doc.msFullscreenElement);
+
+    if (!isFocus) {
+      document.body.classList.add('focus-fullscreen');
+      updateFsToolbarInfo();
+      if (!isBrowserFS && requestFS) requestFS.call(docEl).catch(() => {});
+    } else {
+      document.body.classList.remove('focus-fullscreen');
+      if (isBrowserFS && cancelFS) cancelFS.call(doc).catch(() => {});
+    }
+    updateFullscreenUI();
+  }
+
+  function updateFsToolbarInfo() {
+    const modeEl = document.getElementById('fsModeBadge');
+    const stepEl = document.getElementById('fsStepBadge');
+    const recallEl = document.getElementById('fsBtnRecall');
+    if (modeEl) modeEl.textContent = modeNames[activeView] || 'Ritmik Sayma';
+    if (stepEl) stepEl.textContent = `${stepLabels[currentStep] || currentStep} ${direction === 'forward' ? 'İleri' : 'Geri'}`;
+    if (recallEl) recallEl.style.display = (activeView === 'spy') ? 'none' : 'flex';
   }
 
   function updateFullscreenUI() {
-    const isFS = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+    const isFocus = document.body.classList.contains('focus-fullscreen');
     const cornerText = document.querySelector('.fs-text'), cornerIcon = document.querySelector('.fs-icon'), appBtn = document.getElementById('btnAppFS');
-    if (cornerText) cornerText.textContent = isFS ? 'Küçült' : 'Tam Ekran';
-    if (cornerIcon) cornerIcon.textContent = isFS ? '🗗' : '⛶';
-    if (appBtn) { appBtn.innerHTML = isFS ? '🗗 Küçült' : '⛶ Tam Ekran'; appBtn.classList.toggle('active', isFS); }
+    if (cornerText) cornerText.textContent = isFocus ? 'Küçült' : 'Tam Ekran';
+    if (cornerIcon) cornerIcon.textContent = isFocus ? '🗗' : '⛶';
+    if (appBtn) { appBtn.innerHTML = isFocus ? '🗗 Küçült' : '⛶ Tam Ekran'; appBtn.classList.toggle('active', isFocus); }
   }
 
-  document.addEventListener('fullscreenchange', updateFullscreenUI); document.addEventListener('webkitfullscreenchange', updateFullscreenUI);
+  function onBrowserFullscreenChange() {
+    const isBrowserFS = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+    if (!isBrowserFS && document.body.classList.contains('focus-fullscreen')) {
+      document.body.classList.remove('focus-fullscreen');
+      updateFullscreenUI();
+    }
+  }
+  document.addEventListener('fullscreenchange', onBrowserFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', onBrowserFullscreenChange);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.body.classList.contains('focus-fullscreen')) {
+      document.body.classList.remove('focus-fullscreen');
+      updateFullscreenUI();
+    }
+  });
 
+  /* --- TÜRKÇE SESLİ OKUMA --- */
   function speak(val) {
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(val.toString());
-      utter.lang = 'tr-TR'; utter.pitch = 1.1; utter.rate = 0.95; 
+      utter.lang = 'tr-TR'; utter.pitch = 1.08; utter.rate = 0.95;
       const voices = window.speechSynthesis.getVoices();
       const naturalVoice = voices.find(v => v.lang.includes('tr') && (v.name.includes('Yelda') || v.name.includes('Google') || v.name.includes('Seda') || v.name.includes('Natural')));
       if (naturalVoice) utter.voice = naturalVoice;
@@ -511,238 +1420,877 @@
     }
   }
 
-  function getStudentsDB() { 
+  /* --- VERİTABANI (localStorage) --- */
+  function createStudentObject(name) {
+    return {
+      name: name,
+      stats: { completed: 0, totalSeconds: 0 },
+      errors: [],
+      attempts: [],
+      notes: [],
+      badges: [], // Öğretmen kontrollü rozetler (ör: [2, 5, 10])
+      homework: { tasks: [], parentNote: '', isCompleted: false, assignedDate: '' }
+    };
+  }
+
+  function getStudentsDB() {
     let dbStr = localStorage.getItem('edu_students_db');
-    if (!dbStr) return { activeId: "default", list: { "default": createStudentObject("Örnek Öğrenci") } };
+    if (!dbStr) return { activeId: "default", list: { "default": createStudentObject("Ege") } };
     let db = JSON.parse(dbStr);
-    for (let key in db.list) { if (!db.list[key].homework) db.list[key].homework = { tasks: [], parentNote: '', isCompleted: false, assignedDate: '' }; }
+    for (let key in db.list) {
+      if (!db.list[key].homework) db.list[key].homework = { tasks: [], parentNote: '', isCompleted: false, assignedDate: '' };
+      if (!Array.isArray(db.list[key].badges)) db.list[key].badges = [];
+    }
     return db;
   }
-  function saveStudentsDB(db) { localStorage.setItem('edu_students_db', JSON.stringify(db)); populateStudentDropdowns(); }
-  function getCurrentStudent() { let db = getStudentsDB(); if (!db.list[db.activeId]) { db.activeId = Object.keys(db.list)[0]; saveStudentsDB(db); } return db.list[db.activeId]; }
-  function createStudentObject(name) { return { name: name, stats: { completed: 0, totalSeconds: 0 }, errors: [], attempts: [], notes: [], homework: { tasks: [], parentNote: '', isCompleted: false, assignedDate: '' } }; }
+
+  function saveStudentsDB(db) {
+    localStorage.setItem('edu_students_db', JSON.stringify(db));
+    populateStudentDropdowns();
+  }
+
+  function getCurrentStudent() {
+    let db = getStudentsDB();
+    if (!db.list[db.activeId]) { db.activeId = Object.keys(db.list)[0]; saveStudentsDB(db); }
+    return db.list[db.activeId];
+  }
 
   function populateStudentDropdowns() {
-    let db = getStudentsDB(); let mainSelect = document.getElementById('mainStudentDropdown'), welcomeSelect = document.getElementById('welcomeStudentSelect');
+    let db = getStudentsDB();
+    let mainSelect = document.getElementById('mainStudentDropdown');
+    let welcomeSelect = document.getElementById('welcomeStudentSelect');
     mainSelect.innerHTML = ''; welcomeSelect.innerHTML = '';
     for (let id in db.list) {
-      let opt1 = document.createElement('option'); opt1.value = id; opt1.textContent = db.list[id].name; if (id === db.activeId) opt1.selected = true; mainSelect.appendChild(opt1);
-      let opt2 = document.createElement('option'); opt2.value = id; opt2.textContent = db.list[id].name; if (id === db.activeId) opt2.selected = true; welcomeSelect.appendChild(opt2);
+      let opt1 = document.createElement('option'); opt1.value = id; opt1.textContent = db.list[id].name;
+      if (id === db.activeId) opt1.selected = true; mainSelect.appendChild(opt1);
+      let opt2 = document.createElement('option'); opt2.value = id; opt2.textContent = db.list[id].name;
+      if (id === db.activeId) opt2.selected = true; welcomeSelect.appendChild(opt2);
     }
   }
 
-  function syncStudentFromWelcome() { let db = getStudentsDB(); db.activeId = document.getElementById('welcomeStudentSelect').value; saveStudentsDB(db); }
-  function onStudentSelectChange() { 
-    let db = getStudentsDB(); db.activeId = document.getElementById('mainStudentDropdown').value; saveStudentsDB(db); 
-    replayCurrentGame(); if (activeView === 'teacher') loadTeacherAnalytics(); 
+  function syncStudentFromWelcome() {
+    let db = getStudentsDB();
+    db.activeId = document.getElementById('welcomeStudentSelect').value;
+    saveStudentsDB(db);
+  }
+
+  function onStudentSelectChange() {
+    let db = getStudentsDB();
+    db.activeId = document.getElementById('mainStudentDropdown').value;
+    saveStudentsDB(db);
+    renderStudentBadgesBar();
+    replayCurrentGame();
+    if (activeView === 'teacher') loadTeacherAnalytics();
     checkAndRenderStudentHomework();
   }
 
   function addNewStudentFromWelcome() {
-    let input = document.getElementById('welcomeNewStudentInput'); let name = input.value.trim(); if (!name) return alert('Lütfen Ad Soyad yazın!');
-    let db = getStudentsDB(); let newId = 'std_' + Date.now(); db.list[newId] = createStudentObject(name); db.activeId = newId; saveStudentsDB(db); input.value = ''; alert(`${name} eklendi!`);
+    let input = document.getElementById('welcomeNewStudentInput');
+    let name = input.value.trim();
+    if (!name) return showAppAlert('Lütfen Ad Soyad yazın!');
+    let db = getStudentsDB(); let newId = 'std_' + Date.now();
+    db.list[newId] = createStudentObject(name); db.activeId = newId;
+    saveStudentsDB(db); input.value = '';
+    showAppAlert(`${name} başarıyla eklendi!`);
   }
+
   function addNewStudent() {
-    let input = document.getElementById('newStudentInput'); let name = input.value.trim(); if (!name) return alert('Lütfen Ad Soyad yazın!');
-    let db = getStudentsDB(); let newId = 'std_' + Date.now(); db.list[newId] = createStudentObject(name); db.activeId = newId; saveStudentsDB(db); input.value = ''; replayCurrentGame(); if (activeView === 'teacher') loadTeacherAnalytics(); checkAndRenderStudentHomework();
+    let input = document.getElementById('newStudentInput');
+    let name = input.value.trim();
+    if (!name) return showAppAlert('Lütfen Ad Soyad yazın!');
+    let db = getStudentsDB(); let newId = 'std_' + Date.now();
+    db.list[newId] = createStudentObject(name); db.activeId = newId;
+    saveStudentsDB(db); input.value = '';
+    renderStudentBadgesBar(); replayCurrentGame();
+    if (activeView === 'teacher') loadTeacherAnalytics();
+    checkAndRenderStudentHomework();
   }
+
   function deleteCurrentStudent() {
-    let db = getStudentsDB(); if (Object.keys(db.list).length <= 1) return alert('Sistemde en az 1 öğrenci bulunmalıdır.');
-    if (confirm(`${db.list[db.activeId].name} silinecek, emin misiniz?`)) { delete db.list[db.activeId]; db.activeId = Object.keys(db.list)[0]; saveStudentsDB(db); replayCurrentGame(); if (activeView === 'teacher') loadTeacherAnalytics(); checkAndRenderStudentHomework(); }
+    let db = getStudentsDB();
+    if (Object.keys(db.list).length <= 1) return showAppAlert('Sistemde en az 1 öğrenci bulunmalıdır.');
+    showAppConfirm(`${db.list[db.activeId].name} silinecek, emin misiniz?`, () => {
+      delete db.list[db.activeId];
+      db.activeId = Object.keys(db.list)[0];
+      saveStudentsDB(db);
+      renderStudentBadgesBar(); replayCurrentGame();
+      if (activeView === 'teacher') loadTeacherAnalytics();
+      checkAndRenderStudentHomework();
+    });
   }
 
-  function startAppSession() { syncStudentFromWelcome(); document.getElementById('welcomeScreen').style.display = 'none'; document.getElementById('mainAppShell').style.display = 'flex'; replayCurrentGame(); checkAndRenderStudentHomework(); }
-  function goToWelcomeScreen() { stopTimer(); document.getElementById('mainAppShell').style.display = 'none'; document.getElementById('welcomeScreen').style.display = 'flex'; populateStudentDropdowns(); }
+  function startAppSession() {
+    syncStudentFromWelcome();
+    document.getElementById('welcomeScreen').style.display = 'none';
+    document.getElementById('mainAppShell').style.display = 'flex';
+    renderStudentBadgesBar();
+    replayCurrentGame();
+    checkAndRenderStudentHomework();
+  }
 
+  function goToWelcomeScreen() {
+    stopTimer();
+    document.getElementById('mainAppShell').style.display = 'none';
+    document.getElementById('welcomeScreen').style.display = 'flex';
+    populateStudentDropdowns();
+  }
+
+  /* --- ROZET SİSTEMİ (ÖĞRETMEN KONTROLLÜ) --- */
+  function renderStudentBadgesBar() {
+    const bar = document.getElementById('studentBadgesBar');
+    if (activeView === 'teacher') { bar.style.display = 'none'; return; }
+    bar.style.display = 'flex';
+    const student = getCurrentStudent();
+    document.getElementById('studentBadgesTitle').textContent = `🏅 ${student.name} — Rozetleri:`;
+    const list = document.getElementById('studentBadgesList');
+    list.innerHTML = '';
+
+    const badges = (student.badges || []).slice().sort((a, b) => a - b);
+    if (badges.length === 0) {
+      list.innerHTML = '<span class="no-badge-hint">Henüz rozet atanmadı (Öğretmen panelinden eklenebilir)</span>';
+      return;
+    }
+    badges.forEach(step => {
+      const pill = document.createElement('div');
+      pill.className = 'earned-badge-pill';
+      pill.innerHTML = `🏅 ${stepLabels[step] || step + "'er"} Ustası`;
+      list.appendChild(pill);
+    });
+  }
+
+  function renderTeacherBadgeManager() {
+    const grid = document.getElementById('teacherBadgeGrid');
+    grid.innerHTML = '';
+    const student = getCurrentStudent();
+    const badges = student.badges || [];
+
+    for (let s = 1; s <= 10; s++) {
+      const isEarned = badges.includes(s);
+      const btn = document.createElement('button');
+      btn.className = `teacher-badge-toggle ${isEarned ? 'earned' : ''}`;
+      btn.innerHTML = `${isEarned ? '🏅' : '⬜'} ${stepLabels[s]} Sayma`;
+      btn.onclick = () => toggleStudentBadge(s);
+      grid.appendChild(btn);
+    }
+  }
+
+  function toggleStudentBadge(step) {
+    const db = getStudentsDB();
+    const student = db.list[db.activeId];
+    if (!Array.isArray(student.badges)) student.badges = [];
+    const idx = student.badges.indexOf(step);
+    if (idx > -1) student.badges.splice(idx, 1);
+    else student.badges.push(step);
+    student.badges.sort((a, b) => a - b);
+    saveStudentsDB(db);
+    renderTeacherBadgeManager();
+    renderStudentBadgesBar();
+  }
+
+  /* --- YEDEKLEME --- */
   function exportDataBackup() {
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(getStudentsDB(), null, 2));
-    const a = document.createElement('a'); a.setAttribute("href", dataStr); a.setAttribute("download", `ritmik_sayma_yedek_${new Date().toISOString().slice(0, 10)}.json`); document.body.appendChild(a); a.click(); a.remove();
+    const a = document.createElement('a');
+    a.setAttribute("href", dataStr);
+    a.setAttribute("download", `ritmik_sayma_yedek_${new Date().toISOString().slice(0, 10)}.json`);
+    document.body.appendChild(a); a.click(); a.remove();
   }
+
   function importDataBackup(event) {
-    const file = event.target.files[0]; if (!file) return; const reader = new FileReader();
-    reader.onload = function(e) { try { const importedDB = JSON.parse(e.target.result); if (importedDB && importedDB.list) { saveStudentsDB(importedDB); alert('Veriler geri yüklendi!'); location.reload(); } } catch (err) { alert('Hata: ' + err.message); } }; reader.readAsText(file);
+    const file = event.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const importedDB = JSON.parse(e.target.result);
+        if (importedDB && importedDB.list) {
+          saveStudentsDB(importedDB);
+          showAppAlert('Veriler başarıyla geri yüklendi!');
+          renderStudentBadgesBar();
+          loadTeacherAnalytics();
+        }
+      } catch (err) { showAppAlert('Hata: ' + err.message); }
+    };
+    reader.readAsText(file);
   }
 
   function toggleCalmMode() { isCalmMode = !isCalmMode; document.getElementById('btnCalm').classList.toggle('active', isCalmMode); }
-  function toggleContrastMode() { isContrastMode = !isContrastMode; document.body.classList.toggle('contrast-mode', isContrastMode); document.getElementById('btnContrast').classList.toggle('active', isContrastMode); }
+  function toggleContrastMode() {
+    isContrastMode = !isContrastMode;
+    document.body.classList.toggle('contrast-mode', isContrastMode);
+    document.getElementById('btnContrast').classList.toggle('active', isContrastMode);
+  }
 
   function setChoiceCount(cnt) {
-    choiceCount = cnt; document.getElementById('btnOpt2').classList.toggle('active', cnt === 2); document.getElementById('btnOpt3').classList.toggle('active', cnt === 3); document.getElementById('btnOpt4').classList.toggle('active', cnt === 4);
+    choiceCount = cnt;
+    document.getElementById('btnOpt2').classList.toggle('active', cnt === 2);
+    document.getElementById('btnOpt3').classList.toggle('active', cnt === 3);
+    document.getElementById('btnOpt4').classList.toggle('active', cnt === 4);
     if (activeView !== 'spy' && activeView !== 'balloon' && activeView !== 'teacher') renderChoicesArea();
   }
+
   function renderStepButtons() {
     const bar = document.getElementById('stepBar'); bar.innerHTML = '';
-    for (let s = 2; s <= 10; s++) { const btn = document.createElement('button'); btn.className = `step-pill ${s === currentStep ? 'active' : ''}`; btn.textContent = s; btn.onclick = () => selectStep(s); bar.appendChild(btn); }
+    for (let s = 1; s <= 10; s++) {
+      const btn = document.createElement('button');
+      btn.className = `step-pill ${s === currentStep ? 'active' : ''}`;
+      btn.dataset.step = s;
+      btn.textContent = s;
+      btn.onclick = () => selectStep(s);
+      bar.appendChild(btn);
+    }
   }
-  function selectStep(step) { currentStep = step; document.querySelectorAll('.step-pill').forEach(b => b.classList.toggle('active', parseInt(b.textContent) === step)); replayCurrentGame(); }
-  function changeDirection(dir) { direction = dir; document.getElementById('btnFwd').classList.toggle('active', dir === 'forward'); document.getElementById('btnBwd').classList.toggle('active', dir === 'backward'); replayCurrentGame(); }
+
+  function selectStep(step) {
+    currentStep = step;
+    document.querySelectorAll('.step-pill').forEach(b => b.classList.toggle('active', parseInt(b.textContent) === step));
+    replayCurrentGame();
+  }
+
+  function changeDirection(dir) {
+    direction = dir;
+    document.getElementById('btnFwd').classList.toggle('active', dir === 'forward');
+    document.getElementById('btnBwd').classList.toggle('active', dir === 'backward');
+    replayCurrentGame();
+  }
 
   /* --- ÖĞRETMEN ALT SEKMELERİ --- */
   function showTeacherTab(tabName) {
     document.getElementById('tabBtnAnalytics').classList.toggle('active', tabName === 'analytics');
+    document.getElementById('tabBtnBadges').classList.toggle('active', tabName === 'badges');
     document.getElementById('tabBtnHomework').classList.toggle('active', tabName === 'homework');
-    
+
     document.getElementById('teacherTabAnalytics').style.display = (tabName === 'analytics') ? 'block' : 'none';
+    document.getElementById('teacherTabBadges').style.display = (tabName === 'badges') ? 'block' : 'none';
     document.getElementById('teacherTabHomework').style.display = (tabName === 'homework') ? 'block' : 'none';
+
+    if (tabName === 'badges') renderTeacherBadgeManager();
   }
 
   function switchView(view) {
-    activeView = view; document.querySelectorAll('.mode-pill').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.mode-pill').forEach(b => { if ((view === 'hop' && b.textContent.includes('Zıplama')) || (view === 'missing' && b.textContent.includes('Eksik')) || (view === 'train' && b.textContent.includes('Tren')) || (view === 'basket' && b.textContent.includes('Sepetler')) || (view === 'balloon' && b.textContent.includes('Balon')) || (view === 'spy' && b.textContent.includes('Casus')) || (view === 'teacher' && b.textContent.includes('Öğretmen'))) b.classList.add('active'); });
-    
+    activeView = view;
+    document.querySelectorAll('.mode-pill').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.mode-pill').forEach(b => {
+      if ((view === 'hop' && b.textContent.includes('Zıplama')) ||
+          (view === 'missing' && b.textContent.includes('Eksik')) ||
+          (view === 'train' && b.textContent.includes('Tren')) ||
+          (view === 'basket' && b.textContent.includes('Sepetler')) ||
+          (view === 'balloon' && b.textContent.includes('Balon')) ||
+          (view === 'spy' && b.textContent.includes('Casus')) ||
+          (view === 'mult' && b.textContent.includes('Çarpım')) ||
+          (view === 'teacher' && b.textContent.includes('Öğretmen'))) {
+        b.classList.add('active');
+      }
+    });
+
     if (view === 'teacher') {
-      document.getElementById('controlPanel').style.display = 'none'; document.getElementById('choicesContainer').style.display = 'none'; document.getElementById('btnStandaloneRecall').style.display = 'none'; document.getElementById('btnStandaloneRestart').style.display = 'none'; document.getElementById('studentHomeworkWidget').style.display = 'none';
-      document.getElementById('viewHop').style.display = 'none'; document.getElementById('viewMissing').style.display = 'none'; document.getElementById('viewTrain').style.display = 'none'; document.getElementById('viewBasket').style.display = 'none'; document.getElementById('viewBalloon').style.display = 'none'; document.getElementById('viewSpy').style.display = 'none'; document.getElementById('modalWin').style.display = 'none'; document.getElementById('modalHomeworkWin').style.display = 'none';
-      
-      document.getElementById('viewTeacher').style.display = 'block'; 
+      document.getElementById('controlPanel').style.display = 'none';
+      document.getElementById('choicesContainer').style.display = 'none';
+      document.getElementById('btnStandaloneRecall').style.display = 'none';
+      document.getElementById('btnStandaloneRestart').style.display = 'none';
+      document.getElementById('studentHomeworkWidget').style.display = 'none';
+      document.getElementById('studentBadgesBar').style.display = 'none';
+      ['viewHop','viewMissing','viewTrain','viewBasket','viewBalloon','viewSpy','viewMult','modalWin','modalHomeworkWin'].forEach(id => {
+        document.getElementById(id).style.display = 'none';
+      });
+      document.getElementById('viewTeacher').style.display = 'block';
       showTeacherTab('analytics');
-      loadTeacherAnalytics(); stopTimer(); return;
+      loadTeacherAnalytics();
+      stopTimer();
+      return;
     }
-    
-    document.getElementById('controlPanel').style.display = 'block'; document.getElementById('viewTeacher').style.display = 'none'; replayCurrentGame(); checkAndRenderStudentHomework();
+
+    document.getElementById('controlPanel').style.display = 'block';
+    document.getElementById('viewTeacher').style.display = 'none';
+    renderStudentBadgesBar();
+    replayCurrentGame();
+    checkAndRenderStudentHomework();
   }
 
+  /* --- ÖDEV İŞLEMLERİ --- */
   function addHomeworkToTempList() {
-    let step = parseInt(document.getElementById('hwStepSelect').value); let mode = document.getElementById('hwModeSelect').value; let count = parseInt(document.getElementById('hwCountSelect').value);
-    tempHomeworkList.push({ step: step, mode: mode, requiredCount: count, completedCount: 0, isDone: false }); renderTempHomeworkList();
+    let step = parseInt(document.getElementById('hwStepSelect').value);
+    let mode = document.getElementById('hwModeSelect').value;
+    let count = parseInt(document.getElementById('hwCountSelect').value);
+    tempHomeworkList.push({ step: step, mode: mode, requiredCount: count, completedCount: 0, isDone: false });
+    renderTempHomeworkList();
   }
+
   function renderTempHomeworkList() {
     let listEl = document.getElementById('hwTempList'); listEl.innerHTML = '';
-    tempHomeworkList.forEach((t, index) => { let div = document.createElement('div'); div.className = 'hw-added-item'; div.innerHTML = `<span>${t.step}'şer Sayma - ${modeNames[t.mode]} (${t.requiredCount} kez)</span> <button style="background:none; border:none; color:red; font-weight:bold; cursor:pointer;" onclick="removeTempHomework(${index})">X</button>`; listEl.appendChild(div); });
+    tempHomeworkList.forEach((t, index) => {
+      let div = document.createElement('div'); div.className = 'hw-added-item';
+      div.innerHTML = `<span>${stepLabels[t.step]} Sayma - ${modeNames[t.mode]} (${t.requiredCount} kez)</span> <button style="background:none; border:none; color:red; font-weight:bold; cursor:pointer;" onclick="removeTempHomework(${index})">X</button>`;
+      listEl.appendChild(div);
+    });
   }
+
   function removeTempHomework(index) { tempHomeworkList.splice(index, 1); renderTempHomeworkList(); }
 
   function saveHomeworkToStudent() {
-    if (tempHomeworkList.length === 0) return alert("Listeye hiç görev eklemediniz!");
+    if (tempHomeworkList.length === 0) return showAppAlert("Listeye hiç görev eklemediniz!");
     let db = getStudentsDB(); let student = db.list[db.activeId];
     student.homework = { tasks: [...tempHomeworkList], parentNote: '', isCompleted: false, assignedDate: new Date().toLocaleDateString('tr-TR') };
     saveStudentsDB(db); tempHomeworkList = []; renderTempHomeworkList();
-    alert(`${student.name} için ödev başarıyla atandı! Öğrenci sisteme girdiğinde bu görevleri görecektir.`); loadTeacherAnalytics();
+    showAppAlert(`${student.name} için ödev başarıyla atandı!`);
+    loadTeacherAnalytics();
   }
+
   function clearStudentHomework() {
-    let db = getStudentsDB(); let student = db.list[db.activeId];
-    if (confirm("Öğrencinin mevcut ödevini silmek istediğinize emin misiniz?")) { student.homework = { tasks: [], parentNote: '', isCompleted: false, assignedDate: '' }; saveStudentsDB(db); alert("Ödev temizlendi."); loadTeacherAnalytics(); }
+    showAppConfirm("Öğrencinin mevcut ödevini silmek istediğinize emin misiniz?", () => {
+      let db = getStudentsDB(); let student = db.list[db.activeId];
+      student.homework = { tasks: [], parentNote: '', isCompleted: false, assignedDate: '' };
+      saveStudentsDB(db);
+      showAppAlert("Ödev temizlendi.");
+      loadTeacherAnalytics();
+    });
   }
 
   function checkAndRenderStudentHomework() {
     if (activeView === 'teacher') return;
-    let student = getCurrentStudent(); let widget = document.getElementById('studentHomeworkWidget'); let taskList = document.getElementById('studentTaskList'); let noteInput = document.getElementById('parentNoteInput');
+    let student = getCurrentStudent();
+    let widget = document.getElementById('studentHomeworkWidget');
+    let taskList = document.getElementById('studentTaskList');
+    let noteInput = document.getElementById('parentNoteInput');
     if (student.homework && student.homework.tasks && student.homework.tasks.length > 0) {
       widget.style.display = 'block'; taskList.innerHTML = '';
       student.homework.tasks.forEach(t => {
         let div = document.createElement('div'); div.className = `hw-task-item ${t.isDone ? 'done' : ''}`;
         let statusText = t.isDone ? '✅ Bitti' : `⏳ ${t.completedCount} / ${t.requiredCount} Yapıldı`;
-        div.innerHTML = `<span>🎯 ${t.step}'şer Sayma - ${modeNames[t.mode]}</span> <span class="hw-task-status">${statusText}</span>`; taskList.appendChild(div);
-      }); noteInput.value = student.homework.parentNote || '';
-    } else { widget.style.display = 'none'; }
+        div.innerHTML = `<span>🎯 ${stepLabels[t.step]} Sayma - ${modeNames[t.mode]}</span> <span class="hw-task-status">${statusText}</span>`;
+        taskList.appendChild(div);
+      });
+      noteInput.value = student.homework.parentNote || '';
+    } else {
+      widget.style.display = 'none';
+    }
   }
 
   function saveParentNote() {
-    let val = document.getElementById('parentNoteInput').value.trim(); let db = getStudentsDB(); let student = db.list[db.activeId];
-    student.homework.parentNote = val; saveStudentsDB(db); alert("Notunuz öğretmene başarıyla iletilmek üzere kaydedildi.");
+    let val = document.getElementById('parentNoteInput').value.trim();
+    let db = getStudentsDB(); let student = db.list[db.activeId];
+    student.homework.parentNote = val; saveStudentsDB(db);
+    showAppAlert("Notunuz öğretmene iletilmek üzere kaydedildi.");
   }
+
   function closeHomeworkModal() { document.getElementById('modalHomeworkWin').style.display = 'none'; }
 
-  function getActiveNumbers() { let list = []; for (let i = 1; i <= 10; i++) list.push(i * currentStep); return direction === 'backward' ? list.reverse() : list; }
-  function startTimer() { clearInterval(timerHandler); timerSec = 0; document.getElementById('timerLabel').textContent = `⏱️ 0 sn`; timerHandler = setInterval(() => { timerSec++; document.getElementById('timerLabel').textContent = `⏱️ ${timerSec} sn`; }, 1000); }
+  /* --- OYUN MOTORU --- */
+  function getActiveNumbers() {
+    let list = [];
+    for (let i = 1; i <= 10; i++) list.push(i * currentStep);
+    return direction === 'backward' ? list.reverse() : list;
+  }
+
+  function startTimer() {
+    clearInterval(timerHandler); timerSec = 0;
+    document.getElementById('timerLabel').textContent = `⏱️ 0 sn`;
+    const fsTimer = document.getElementById('fsTimerLabel');
+    if (fsTimer) fsTimer.textContent = `⏱️ 0 sn`;
+    timerHandler = setInterval(() => {
+      timerSec++;
+      document.getElementById('timerLabel').textContent = `⏱️ ${timerSec} sn`;
+      if (fsTimer) fsTimer.textContent = `⏱️ ${timerSec} sn`;
+    }, 1000);
+  }
   function stopTimer() { clearInterval(timerHandler); }
 
   function playRecallSequence() {
-    if (activeView !== 'missing' && currentIndex === 0) { speak("Henüz başındasın, ilk sayıyı sen bulabilirsin!"); showFeedbackToast("İlk sayıyı kendin dene! 🌟"); setTimeout(() => hideFeedbackToast(), 1400); return; }
-    roundRecallCount++; let text = "";
-    if (activeView === 'missing') { const targetIdx = missingShuffledIndices[missingCurrentStep]; if (targetIdx === 0) text = `Sandıktan sonraki sayı ${activeSequence[1]}... Sandığın yerine hangisi gelmeli?`; else text = `Sandıktan önceki sayımız ${activeSequence[targetIdx - 1]}... Sıradaki sayıyı bulabilir misin?`; } 
-    else { text = `Şimdiye kadar saydıklarımız: ${activeSequence.slice(0, currentIndex).join(', ')}... Şimdi sıra sende!`; }
+    if (activeView === 'mult') {
+      roundRecallCount++;
+      const multiplier = multMultipliers[currentIndex];
+      speak(`${currentStep} kere ${multiplier} kaç eder?`);
+      return;
+    }
+    if (activeView !== 'missing' && currentIndex === 0) {
+      speak("Henüz başındasın, ilk sayıyı sen bulabilirsin!");
+      showFeedbackToast("İlk sayıyı kendin dene! 🌟");
+      setTimeout(() => hideFeedbackToast(), 1400);
+      return;
+    }
+    roundRecallCount++;
+    let text = "";
+    if (activeView === 'missing') {
+      const targetIdx = missingShuffledIndices[missingCurrentStep];
+      if (targetIdx === 0) text = `Sandıktan sonraki sayı ${activeSequence[1]}... Sandığın yerine hangisi gelmeli?`;
+      else text = `Sandıktan önceki sayımız ${activeSequence[targetIdx - 1]}... Sıradaki sayıyı bulabilir misin?`;
+    } else {
+      text = `Şimdiye kadar saydıklarımız: ${activeSequence.slice(0, currentIndex).join(', ')}... Şimdi sıra sende!`;
+    }
     speak(text);
   }
 
-  function getActiveTargetNumber() { return activeView === 'missing' ? activeSequence[missingShuffledIndices[missingCurrentStep]] : activeSequence[currentIndex]; }
-
-  function replayCurrentGame() {
-    document.getElementById('modalWin').style.display = 'none'; document.getElementById('modalHomeworkWin').style.display = 'none'; hideFeedbackToast(); stopTimer();
-    document.getElementById('viewHop').style.display = (activeView === 'hop') ? 'flex' : 'none'; document.getElementById('viewMissing').style.display = (activeView === 'missing') ? 'flex' : 'none'; document.getElementById('viewTrain').style.display = (activeView === 'train') ? 'flex' : 'none'; document.getElementById('viewBasket').style.display = (activeView === 'basket') ? 'flex' : 'none'; document.getElementById('viewBalloon').style.display = (activeView === 'balloon') ? 'block' : 'none'; document.getElementById('viewSpy').style.display = (activeView === 'spy') ? 'flex' : 'none'; document.getElementById('choicesContainer').style.display = (activeView === 'spy') ? 'none' : 'flex'; document.getElementById('btnStandaloneRecall').style.display = (activeView === 'spy') ? 'none' : 'flex'; document.getElementById('btnStandaloneRestart').style.display = 'flex';
-    activeSequence = getActiveNumbers(); currentIndex = 0; consecutiveErrors = 0; roundErrors = []; roundRecallCount = 0; spyCount = 0; missingCurrentStep = 0; missingShuffledIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
-    startTimer(); if (activeView === 'hop') renderPond(); if (activeView === 'missing') renderMissingMode(); if (activeView === 'train') renderTrain(); if (activeView === 'basket') renderOrchard(); if (activeView === 'balloon') spawnBalloons(); if (activeView === 'spy') renderSpyRound(); if (activeView !== 'spy' && activeView !== 'balloon') renderChoicesArea();
+  function getActiveTargetNumber() {
+    if (activeView === 'missing') return activeSequence[missingShuffledIndices[missingCurrentStep]];
+    if (activeView === 'mult') return currentStep * multMultipliers[currentIndex];
+    return activeSequence[currentIndex];
   }
 
-  function showFeedbackToast(msg) { const el = document.getElementById('feedbackToast'); el.textContent = msg; el.style.display = 'block'; }
-  function hideFeedbackToast() { document.getElementById('feedbackToast').style.display = 'none'; }
+  function replayCurrentGame() {
+    document.getElementById('modalWin').style.display = 'none';
+    document.getElementById('modalHomeworkWin').style.display = 'none';
+    hideFeedbackToast(); stopTimer();
+
+    document.getElementById('viewHop').style.display = (activeView === 'hop') ? 'flex' : 'none';
+    document.getElementById('viewMissing').style.display = (activeView === 'missing') ? 'flex' : 'none';
+    document.getElementById('viewTrain').style.display = (activeView === 'train') ? 'flex' : 'none';
+    document.getElementById('viewBasket').style.display = (activeView === 'basket') ? 'flex' : 'none';
+    document.getElementById('viewBalloon').style.display = (activeView === 'balloon') ? 'block' : 'none';
+    document.getElementById('viewSpy').style.display = (activeView === 'spy') ? 'flex' : 'none';
+    document.getElementById('viewMult').style.display = (activeView === 'mult') ? 'flex' : 'none';
+
+    document.getElementById('choicesContainer').style.display = (activeView === 'spy' || activeView === 'balloon') ? 'none' : 'flex';
+    document.getElementById('btnStandaloneRecall').style.display = (activeView === 'spy') ? 'none' : 'flex';
+    document.getElementById('btnStandaloneRestart').style.display = 'flex';
+
+    activeSequence = getActiveNumbers();
+    multMultipliers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    if (direction === 'backward') multMultipliers.reverse();
+
+    currentIndex = 0; consecutiveErrors = 0; roundErrors = []; roundRecallCount = 0;
+    spyCount = 0; missingCurrentStep = 0;
+    missingShuffledIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
+
+    startTimer();
+    updateFsToolbarInfo();
+    if (activeView === 'hop') renderPond();
+    if (activeView === 'missing') renderMissingMode();
+    if (activeView === 'train') renderTrain();
+    if (activeView === 'basket') renderOrchard();
+    if (activeView === 'balloon') spawnBalloons();
+    if (activeView === 'spy') renderSpyRound();
+    if (activeView === 'mult') renderMultiplicationMode();
+    if (activeView !== 'spy' && activeView !== 'balloon') renderChoicesArea();
+  }
+
+  function showFeedbackToast(msg) {
+    const el = document.getElementById('feedbackToast');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function hideFeedbackToast() {
+    document.getElementById('feedbackToast').style.display = 'none';
+  }
 
   function recordError(targetNum, chosenNum) {
-    roundErrors.push({ target: targetNum, wrong: chosenNum }); let db = getStudentsDB(); let student = db.list[db.activeId]; if (!student) return;
+    roundErrors.push({ target: targetNum, wrong: chosenNum });
+    let db = getStudentsDB();
+    let student = db.list[db.activeId];
+    if (!student) return;
     let existing = student.errors.find(item => item.step === currentStep && item.target === targetNum && item.wrong === chosenNum);
-    if (existing) existing.count += 1; else student.errors.push({ step: currentStep, target: targetNum, wrong: chosenNum, count: 1 }); saveStudentsDB(db);
+    if (existing) existing.count += 1;
+    else student.errors.push({ step: currentStep, target: targetNum, wrong: chosenNum, count: 1 });
+    saveStudentsDB(db);
   }
 
   function handleMistake(btnEl, targetNum, chosenNum, refreshCallback) {
-    consecutiveErrors++; recordError(targetNum, chosenNum); btnEl.classList.add('shake'); setTimeout(() => btnEl.classList.remove('shake'), 300); speak("Hayır, tekrar dene!"); showFeedbackToast("Hayır, tekrar dene! 😊");
-    if (consecutiveErrors >= 2) { setTimeout(() => { showFeedbackToast("Seçenekler yenilendi, tekrar dene! 🔄"); consecutiveErrors = 0; setTimeout(() => { hideFeedbackToast(); refreshCallback(); }, 600); }, 700); } 
-    else { setTimeout(() => hideFeedbackToast(), 1400); }
+    consecutiveErrors++;
+    recordError(targetNum, chosenNum);
+    btnEl.classList.add('shake');
+    setTimeout(() => btnEl.classList.remove('shake'), 300);
+    speak("Hayır, tekrar dene!");
+    showFeedbackToast("Hayır, tekrar dene! 😊");
+    if (consecutiveErrors >= 2) {
+      setTimeout(() => {
+        showFeedbackToast("Seçenekler yenilendi, tekrar dene! 🔄");
+        consecutiveErrors = 0;
+        setTimeout(() => { hideFeedbackToast(); refreshCallback(); }, 600);
+      }, 700);
+    } else {
+      setTimeout(() => hideFeedbackToast(), 1400);
+    }
   }
 
-  function renderPond() { const pond = document.getElementById('pondContainer'); pond.innerHTML = ''; activeSequence.forEach((val, idx) => { const pad = document.createElement('div'); pad.className = 'pad'; if (idx < currentIndex) pad.textContent = val; else if (idx === currentIndex) { pad.classList.add('missing'); pad.textContent = '?'; const f = document.createElement('div'); f.className = 'frog-char'; f.textContent = '🐸'; pad.appendChild(f); } else { pad.classList.add('empty'); pad.textContent = '•'; } pond.appendChild(pad); }); }
-  function renderMissingMode() { const track = document.getElementById('missingTrack'); track.innerHTML = ''; const currentTargetIdx = missingShuffledIndices[missingCurrentStep]; document.getElementById('missingHeader').textContent = `🎁 Sihirli sandıktaki sayıyı bul! (${missingCurrentStep + 1} / 10)`; activeSequence.forEach((val, idx) => { const block = document.createElement('div'); block.className = 'toy-block'; if (idx === currentTargetIdx) { block.classList.add('mystery-chest'); block.innerHTML = `<span class="chest-icon">📦</span><span>?</span>`; } else { block.textContent = val; } track.appendChild(block); }); }
-  function renderTrain() { const track = document.getElementById('trainTrack'); track.innerHTML = '<div class="train-loco">🚂</div>'; activeSequence.forEach((val, idx) => { const wagon = document.createElement('div'); wagon.className = 'wagon'; if (idx < currentIndex) wagon.textContent = val; else if (idx === currentIndex) { wagon.classList.add('missing'); wagon.textContent = '?'; } else { wagon.classList.add('empty'); wagon.textContent = '•'; } track.appendChild(wagon); }); }
-  function renderOrchard() { const orch = document.getElementById('orchardContainer'); orch.innerHTML = ''; const icon = fruitTypes[currentStep] || '🍎'; for (let i = 0; i <= currentIndex && i < activeSequence.length; i++) { const b = document.createElement('div'); b.className = 'basket'; const grid = document.createElement('div'); grid.className = 'interactive-fruit-grid'; const startNum = (i * currentStep) + 1; for (let k = 0; k < currentStep; k++) { const itemNumber = startNum + k; const item = document.createElement('span'); item.className = 'touch-fruit'; item.textContent = icon; item.onclick = (e) => { e.stopPropagation(); item.classList.toggle('counted'); speak(itemNumber); }; grid.appendChild(item); } b.appendChild(grid); const total = document.createElement('div'); total.className = 'basket-total'; total.textContent = (i === currentIndex ? '?' : activeSequence[i]); b.appendChild(total); orch.appendChild(b); } document.getElementById('basketHeader').textContent = `Her sepette ${currentStep} nesne var. Dokundukça sayarak devam edebilirsin!`; }
+  const cuteFrogSVG = `
+    <svg viewBox="0 0 100 88" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="50" cy="56" rx="34" ry="26" fill="#65a30d"/>
+      <ellipse cx="50" cy="54" rx="31" ry="23" fill="#84cc16"/>
+      <ellipse cx="50" cy="60" rx="20" ry="14" fill="#d9f99d"/>
+      <circle cx="31" cy="28" r="15" fill="#84cc16" stroke="#4d7c0f" stroke-width="2.5"/>
+      <circle cx="69" cy="28" r="15" fill="#84cc16" stroke="#4d7c0f" stroke-width="2.5"/>
+      <circle cx="31" cy="28" r="10" fill="#ffffff"/>
+      <circle cx="69" cy="28" r="10" fill="#ffffff"/>
+      <circle cx="33" cy="27" r="5.5" fill="#0f172a"/>
+      <circle cx="67" cy="27" r="5.5" fill="#0f172a"/>
+      <circle cx="35" cy="24" r="2.2" fill="#ffffff"/>
+      <circle cx="69" cy="24" r="2.2" fill="#ffffff"/>
+      <ellipse cx="26" cy="48" rx="6" ry="3.8" fill="#fb7185" opacity="0.7"/>
+      <ellipse cx="74" cy="48" rx="6" ry="3.8" fill="#fb7185" opacity="0.7"/>
+      <path d="M36 50 Q50 61 64 50" fill="none" stroke="#14532d" stroke-width="3.5" stroke-linecap="round"/>
+      <ellipse cx="22" cy="76" rx="11" ry="6" fill="#4d7c0f"/>
+      <ellipse cx="78" cy="76" rx="11" ry="6" fill="#4d7c0f"/>
+    </svg>`;
+
+  const steamLocoSVG = `
+    <svg class="train-loco-svg" viewBox="0 0 150 115" xmlns="http://www.w3.org/2000/svg">
+      <circle class="smoke-puff p1" cx="34" cy="22" r="10" fill="#ffffff" opacity="0.85"/>
+      <circle class="smoke-puff p2" cx="46" cy="14" r="13" fill="#ffffff" opacity="0.75"/>
+      <circle class="smoke-puff p3" cx="28" cy="10" r="8" fill="#ffffff" opacity="0.7"/>
+      <rect x="26" y="28" width="16" height="24" rx="4" fill="#1e293b"/>
+      <rect x="22" y="24" width="24" height="7" rx="3" fill="#f59e0b"/>
+      <rect x="20" y="48" width="66" height="38" rx="10" fill="#ef4444" stroke="#b91c1c" stroke-width="3"/>
+      <rect x="20" y="64" width="66" height="8" fill="#facc15"/>
+      <rect x="78" y="28" width="54" height="58" rx="8" fill="#dc2626" stroke="#991b1b" stroke-width="3"/>
+      <rect x="72" y="22" width="66" height="10" rx="5" fill="#f59e0b"/>
+      <rect x="88" y="38" width="34" height="24" rx="6" fill="#bae6fd" stroke="#0284c7" stroke-width="3"/>
+      <polygon points="20,68 4,88 20,88" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+      <circle cx="38" cy="92" r="13" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
+      <circle cx="38" cy="92" r="5" fill="#facc15"/>
+      <circle cx="72" cy="92" r="13" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
+      <circle cx="72" cy="92" r="5" fill="#facc15"/>
+      <circle cx="110" cy="90" r="16" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
+      <circle cx="110" cy="90" r="6" fill="#facc15"/>
+    </svg>`;
+
+  function renderPond() {
+    const pond = document.getElementById('pondContainer'); pond.innerHTML = '';
+    activeSequence.forEach((val, idx) => {
+      const pad = document.createElement('div'); pad.className = 'pad';
+      if (idx < currentIndex) pad.textContent = val;
+      else if (idx === currentIndex) {
+        pad.classList.add('missing'); pad.textContent = '?';
+        const f = document.createElement('div'); f.className = 'frog-char'; f.innerHTML = cuteFrogSVG;
+        pad.appendChild(f);
+      } else { pad.classList.add('empty'); pad.textContent = '•'; }
+      pond.appendChild(pad);
+    });
+  }
+
+  function renderMissingMode() {
+    const track = document.getElementById('missingTrack'); track.innerHTML = '';
+    const currentTargetIdx = missingShuffledIndices[missingCurrentStep];
+    document.getElementById('missingHeader').textContent = `🎁 Sihirli sandıktaki sayıyı bul! (${missingCurrentStep + 1} / 10)`;
+    activeSequence.forEach((val, idx) => {
+      const block = document.createElement('div'); block.className = 'toy-block';
+      if (idx === currentTargetIdx) {
+        block.classList.add('mystery-chest');
+        block.innerHTML = `<span class="chest-icon">📦</span><span>?</span>`;
+      } else { block.textContent = val; }
+      track.appendChild(block);
+    });
+  }
+
+  function renderTrain() {
+    const track = document.getElementById('trainTrack');
+    track.innerHTML = steamLocoSVG;
+    activeSequence.forEach((val, idx) => {
+      const unit = document.createElement('div'); unit.className = 'wagon-unit';
+      const coupler = document.createElement('div'); coupler.className = 'wagon-coupler';
+      const wagon = document.createElement('div'); wagon.className = `wagon c${idx % 5}`;
+      if (idx < currentIndex) wagon.textContent = val;
+      else if (idx === currentIndex) { wagon.classList.add('missing'); wagon.textContent = '?'; }
+      else { wagon.classList.add('empty'); wagon.textContent = '•'; }
+      unit.appendChild(coupler);
+      unit.appendChild(wagon);
+      track.appendChild(unit);
+    });
+  }
+
+  function renderOrchard() {
+    const orch = document.getElementById('orchardContainer'); orch.innerHTML = '';
+    const icon = fruitTypes[currentStep] || '🍎';
+    for (let i = 0; i <= currentIndex && i < activeSequence.length; i++) {
+      const b = document.createElement('div'); b.className = 'basket';
+      const grid = document.createElement('div'); grid.className = 'interactive-fruit-grid';
+      const startNum = (i * currentStep) + 1;
+      for (let k = 0; k < currentStep; k++) {
+        const itemNumber = startNum + k;
+        const item = document.createElement('span'); item.className = 'touch-fruit'; item.textContent = icon;
+        item.onclick = (e) => { e.stopPropagation(); item.classList.toggle('counted'); speak(itemNumber); };
+        grid.appendChild(item);
+      }
+      b.appendChild(grid);
+      const total = document.createElement('div'); total.className = 'basket-total';
+      total.textContent = (i === currentIndex ? '?' : activeSequence[i]);
+      b.appendChild(total); orch.appendChild(b);
+    }
+    document.getElementById('basketHeader').textContent = `Her sepette ${currentStep} nesne var. Dokundukça sayarak devam edebilirsin!`;
+  }
+
+  /* --- SIRALI ÇARPIM TABLOSU GÖRÜNÜMÜ --- */
+  function renderMultiplicationMode() {
+    const multiplier = multMultipliers[currentIndex];
+    document.getElementById('multProgressLabel').textContent = `${currentStep}'ler Çarpım Tablosu (${currentIndex + 1} / 10)`;
+    document.getElementById('multEquationMain').innerHTML = `
+      <span>${currentStep} × ${multiplier} =</span>
+      <span class="mult-qmark">?</span>
+    `;
+
+    const grid = document.getElementById('multHistoryGrid');
+    grid.innerHTML = '';
+    multMultipliers.forEach((m, idx) => {
+      const card = document.createElement('div');
+      card.className = 'mult-mini-card';
+      if (idx < currentIndex) {
+        card.textContent = `${currentStep} × ${m} = ${currentStep * m}`;
+      } else if (idx === currentIndex) {
+        card.classList.add('current');
+        card.textContent = `${currentStep} × ${m} = ?`;
+      } else {
+        card.classList.add('upcoming');
+        card.textContent = `${currentStep} × ${m}`;
+      }
+      grid.appendChild(card);
+    });
+  }
 
   function renderChoicesArea() {
     const box = document.getElementById('choicesButtons'); box.innerHTML = '';
-    let gridClass = 'three-opts'; if (choiceCount === 2) gridClass = 'two-opts'; if (choiceCount === 4) gridClass = 'four-opts'; box.className = `btn-grid-row ${gridClass}`; const target = getActiveTargetNumber();
-    generateOptions(target, choiceCount).forEach(num => { const b = document.createElement('button'); b.className = 'btn-choice'; b.textContent = num; b.onclick = () => { if (num === target) { hideFeedbackToast(); speak(num); consecutiveErrors = 0; if (activeView === 'missing') { missingCurrentStep++; if (missingCurrentStep >= activeSequence.length) finishGame(); else { renderMissingMode(); renderChoicesArea(); } } else { currentIndex++; if (currentIndex >= activeSequence.length) finishGame(); else { if (activeView === 'hop') renderPond(); if (activeView === 'train') renderTrain(); if (activeView === 'basket') renderOrchard(); renderChoicesArea(); } } } else handleMistake(b, target, num, renderChoicesArea); }; box.appendChild(b); });
+    let gridClass = 'three-opts';
+    if (choiceCount === 2) gridClass = 'two-opts';
+    if (choiceCount === 4) gridClass = 'four-opts';
+    box.className = `btn-grid-row ${gridClass}`;
+    const target = getActiveTargetNumber();
+
+    generateOptions(target, choiceCount).forEach(num => {
+      const b = document.createElement('button');
+      b.className = 'btn-choice'; b.textContent = num;
+      b.onclick = () => {
+        if (num === target) {
+          hideFeedbackToast();
+          if (activeView === 'mult') {
+            const m = multMultipliers[currentIndex];
+            speak(`${currentStep} kere ${m}, ${num}`);
+          } else {
+            speak(num);
+          }
+          consecutiveErrors = 0;
+          if (activeView === 'missing') {
+            missingCurrentStep++;
+            if (missingCurrentStep >= activeSequence.length) finishGame();
+            else { renderMissingMode(); renderChoicesArea(); }
+          } else {
+            currentIndex++;
+            if (currentIndex >= activeSequence.length) finishGame();
+            else {
+              if (activeView === 'hop') renderPond();
+              if (activeView === 'train') renderTrain();
+              if (activeView === 'basket') renderOrchard();
+              if (activeView === 'mult') renderMultiplicationMode();
+              renderChoicesArea();
+            }
+          }
+        } else {
+          handleMistake(b, target, num, renderChoicesArea);
+        }
+      };
+      box.appendChild(b);
+    });
   }
 
-  function spawnBalloons() { if (currentIndex >= activeSequence.length) { finishGame(); return; } const sky = document.getElementById('viewBalloon'); sky.querySelectorAll('.balloon').forEach(b => b.remove()); const target = activeSequence[currentIndex]; document.getElementById('balloonHeader').textContent = `Bul: ${target}`; generateOptions(target, choiceCount).forEach((num, i) => { const b = document.createElement('div'); b.className = 'balloon'; b.style.backgroundColor = palette[i % palette.length]; b.textContent = num; b.style.left = `${12 + i * 24}%`; b.style.top = `${75 + Math.random() * 130}px`; b.onclick = () => { if (num === target) { hideFeedbackToast(); speak(num); consecutiveErrors = 0; b.style.transform = 'scale(1.35)'; b.style.opacity = '0'; setTimeout(() => { currentIndex++; spawnBalloons(); }, 200); } else handleMistake(b, target, num, spawnBalloons); }; sky.appendChild(b); }); }
-  function renderSpyRound() { if (spyCount >= 5) { finishGame(); return; } const box = document.getElementById('spyGrid'); box.innerHTML = ''; let valids = []; while (valids.length < 3) { let m = (Math.floor(Math.random() * 10) + 1) * currentStep; if (!valids.includes(m)) valids.push(m); } let spyVal = valids[0] + 1; if (spyVal % currentStep === 0) spyVal += 1; let items = [...valids, spyVal].sort(() => Math.random() - 0.5); document.getElementById('spyHeader').textContent = `${currentStep}'in kuralını bozan casus hangisi? (${spyCount + 1}/5)`; items.forEach(num => { const b = document.createElement('button'); b.className = 'btn-spy'; b.textContent = num; b.onclick = () => { if (num === spyVal) { hideFeedbackToast(); speak("Harika"); consecutiveErrors = 0; spyCount++; renderSpyRound(); } else handleMistake(b, spyVal, num, renderSpyRound); }; box.appendChild(b); }); }
-  function generateOptions(target, count = 3) { let opts = [target]; while (opts.length < count) { let diff = (Math.floor(Math.random() * 7) - 3) * currentStep; if (diff === 0) diff = currentStep; let candidate = target + diff; if (candidate > 0 && candidate <= (currentStep * 12) && !opts.includes(candidate)) opts.push(candidate); } return opts.sort(() => Math.random() - 0.5); }
+  function spawnBalloons() {
+    if (currentIndex >= activeSequence.length) { finishGame(); return; }
+    const sky = document.getElementById('viewBalloon');
+    sky.querySelectorAll('.balloon').forEach(b => b.remove());
+    const target = activeSequence[currentIndex];
+    document.getElementById('balloonHeader').textContent = `🎈 Bul: ${target}`;
+    const options = generateOptions(target, choiceCount);
+    const slotWidth = 84 / options.length;
+    options.forEach((num, i) => {
+      const b = document.createElement('div'); b.className = 'balloon';
+      const color = palette[i % palette.length];
+      b.style.background = `radial-gradient(circle at 35% 30%, #ffffff55 0%, ${color} 45%, ${color} 100%)`;
+      b.style.left = `calc(${8 + slotWidth * i + slotWidth / 2}% - 60px)`;
+      b.style.top = `${95 + (i % 2) * 55 + Math.random() * 25}px`;
+      b.style.animationDelay = `${i * 0.4}s`;
+      b.innerHTML = `<span>${num}</span><svg class="balloon-string" viewBox="0 0 24 52"><path d="M12 0 Q4 14 12 26 T12 52" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+      b.onclick = () => {
+        if (num === target) {
+          hideFeedbackToast(); speak(num); consecutiveErrors = 0;
+          b.style.transform = 'scale(1.35)'; b.style.opacity = '0';
+          setTimeout(() => { currentIndex++; spawnBalloons(); }, 200);
+        } else handleMistake(b, target, num, spawnBalloons);
+      };
+      sky.appendChild(b);
+    });
+  }
+
+  function renderSpyRound() {
+    if (spyCount >= 5) { finishGame(); return; }
+    const box = document.getElementById('spyGrid'); box.innerHTML = '';
+    let valids = [];
+    while (valids.length < 3) {
+      let m = (Math.floor(Math.random() * 10) + 1) * currentStep;
+      if (!valids.includes(m)) valids.push(m);
+    }
+    let spyVal;
+    if (currentStep === 1) {
+      // 1'er saymada 1-10 aralığı dışındaki bir sayıyı casus olarak belirle
+      spyVal = 12 + Math.floor(Math.random() * 15);
+      document.getElementById('spyHeader').textContent = `1'den 10'a kadar olmayan casus hangisi? (${spyCount + 1}/5)`;
+    } else {
+      spyVal = valids[0] + 1;
+      if (spyVal % currentStep === 0) spyVal += 1;
+      document.getElementById('spyHeader').textContent = `${currentStep}'in kuralını bozan casus hangisi? (${spyCount + 1}/5)`;
+    }
+    let items = [...valids, spyVal].sort(() => Math.random() - 0.5);
+    items.forEach(num => {
+      const b = document.createElement('button'); b.className = 'btn-spy'; b.textContent = num;
+      b.onclick = () => {
+        if (num === spyVal) { hideFeedbackToast(); speak("Harika"); consecutiveErrors = 0; spyCount++; renderSpyRound(); }
+        else handleMistake(b, spyVal, num, renderSpyRound);
+      };
+      box.appendChild(b);
+    });
+  }
+
+  function generateOptions(target, count = 3) {
+    let opts = [target];
+    while (opts.length < count) {
+      let diff = (Math.floor(Math.random() * 7) - 3) * currentStep;
+      if (diff === 0) diff = currentStep;
+      let candidate = target + diff;
+      if (candidate > 0 && candidate <= (currentStep * 12) && !opts.includes(candidate)) opts.push(candidate);
+    }
+    return opts.sort(() => Math.random() - 0.5);
+  }
 
   function finishGame() {
     stopTimer(); hideFeedbackToast();
     let db = getStudentsDB(); let student = db.list[db.activeId]; if (!student) return;
     if (!student.attempts) student.attempts = [];
-    let attemptNumber = student.stats.completed + 1, now = new Date(), timeStr = now.toLocaleDateString('tr-TR') + ' ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-    let dirName = direction === 'forward' ? 'İleri' : 'Geri', currentModeTitle = modeNames[activeView] || 'Ritmik Sayma';
-    
+    let attemptNumber = student.stats.completed + 1;
+    let now = new Date();
+    let timeStr = now.toLocaleDateString('tr-TR') + ' ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    let dirName = direction === 'forward' ? 'İleri' : 'Geri';
+    let currentModeTitle = modeNames[activeView] || 'Ritmik Sayma';
+
     let triggerHomeworkWin = false;
     if (student.homework && student.homework.tasks.length > 0 && !student.homework.isCompleted) {
       let matchedTask = student.homework.tasks.find(t => t.step === currentStep && t.mode === activeView && !t.isDone);
-      if (matchedTask) { matchedTask.completedCount++; if (matchedTask.completedCount >= matchedTask.requiredCount) { matchedTask.isDone = true; } let allDone = student.homework.tasks.every(t => t.isDone); if (allDone) { student.homework.isCompleted = true; triggerHomeworkWin = true; } }
+      if (matchedTask) {
+        matchedTask.completedCount++;
+        if (matchedTask.completedCount >= matchedTask.requiredCount) matchedTask.isDone = true;
+        if (student.homework.tasks.every(t => t.isDone)) {
+          student.homework.isCompleted = true; triggerHomeworkWin = true;
+        }
+      }
     }
 
     let prevSameAttempt = student.attempts.find(a => a.step === currentStep && a.direction === dirName && a.modeTitle === currentModeTitle);
     let commentParts = [`📌 [${currentModeTitle}] etkinliğinde çalışıldı.`];
-    if (roundErrors.length === 0) commentParts.push(`🎯 Mükemmel bir tur! ${currentStep}'er ${dirName.toLowerCase()} saymayı hiç hata yapmadan tamamladı.`); else if (roundErrors.length === 1) commentParts.push(`Öğrenci bu turda 1 hata yaptı. 1 hata tespit edildi. Özellikle **${roundErrors[0].target}** sayısına geçerken hata yaptı.`); else { let uniqueTargets = [...new Set(roundErrors.map(e => e.target))]; commentParts.push(`Öğrenci bu turda ${roundErrors.length} kez hata yaptı. Özellikle **[${uniqueTargets.join(', ')}]** sayılarına geçerken hata yaptı.`); }
+    if (roundErrors.length === 0) {
+      commentParts.push(`🎯 Mükemmel bir tur! ${stepLabels[currentStep]} ${dirName.toLowerCase()} çalışmasını hiç hata yapmadan tamamladı.`);
+    } else if (roundErrors.length === 1) {
+      commentParts.push(`Öğrenci bu turda 1 hata yaptı. Özellikle **${roundErrors[0].target}** sayısına geçerken hata yaptı.`);
+    } else {
+      let uniqueTargets = [...new Set(roundErrors.map(e => e.target))];
+      commentParts.push(`Öğrenci bu turda ${roundErrors.length} kez hata yaptı. Özellikle **[${uniqueTargets.join(', ')}]** sayılarına geçerken hata yaptı.`);
+    }
     if (roundRecallCount > 0) commentParts.push(`🎧 Öğrenci bu turda ${roundRecallCount} kez sesli hatırlatıcı kullandı.`);
     commentParts.push(`⏱️ Tur süresi: ${timerSec} saniye.`);
-    if (prevSameAttempt) { let diff = prevSameAttempt.duration - timerSec; if (diff > 2) commentParts.push(`🚀 Gelişim: Önceki **${currentStep}'er ${dirName} (${currentModeTitle})** çalışmasına göre ${diff} saniye daha hızlıydı.`); else if (diff < -5) commentParts.push(`⏳ Önceki aynı çalışmasına göre biraz daha düşünerek ilerledi.`); if (roundErrors.length < prevSameAttempt.errorCount) commentParts.push(`📉 Başarı: Bir önceki aynı çalışmaya göre hata sayısını azalttı.`); } else commentParts.push(`(Bu öğrencinin ${currentStep}'er ${dirName} [${currentModeTitle}] türündeki ilk denemesi olarak kaydedildi.)`);
 
-    student.attempts.unshift({ attemptNum: attemptNumber, step: currentStep, direction: dirName, modeTitle: currentModeTitle, duration: timerSec, errorCount: roundErrors.length, recallCount: roundRecallCount, hintCount: 0, errors: [...roundErrors], date: timeStr, systemComment: commentParts.join(' ') }); student.stats.completed += 1; student.stats.totalSeconds += timerSec; saveStudentsDB(db);
-    document.getElementById('viewHop').style.display = 'none'; document.getElementById('viewMissing').style.display = 'none'; document.getElementById('viewTrain').style.display = 'none'; document.getElementById('viewBasket').style.display = 'none'; document.getElementById('viewBalloon').style.display = 'none'; document.getElementById('viewSpy').style.display = 'none'; document.getElementById('choicesContainer').style.display = 'none'; document.getElementById('btnStandaloneRecall').style.display = 'none';
-    
-    checkAndRenderStudentHomework(); speak("Harika! Tebrikler!"); 
-    if (triggerHomeworkWin) { document.getElementById('modalHomeworkWin').style.display = 'block'; speak("Harika! Bugünkü Tüm Ödevlerini Bitirdin!"); } else { document.getElementById('modalWin').style.display = 'block'; }
+    if (prevSameAttempt) {
+      let diff = prevSameAttempt.duration - timerSec;
+      if (diff > 2) commentParts.push(`🚀 Gelişim: Önceki çalışmasına göre ${diff} saniye daha hızlıydı.`);
+      else if (diff < -5) commentParts.push(`⏳ Önceki aynı çalışmasına göre biraz daha düşünerek ilerledi.`);
+      if (roundErrors.length < prevSameAttempt.errorCount) commentParts.push(`📉 Başarı: Bir önceki aynı çalışmaya göre hata sayısını azalttı.`);
+    } else {
+      commentParts.push(`(Bu öğrencinin ${stepLabels[currentStep]} ${dirName} [${currentModeTitle}] türündeki ilk denemesi olarak kaydedildi.)`);
+    }
+
+    student.attempts.unshift({
+      attemptNum: attemptNumber, step: currentStep, direction: dirName, modeTitle: currentModeTitle,
+      duration: timerSec, errorCount: roundErrors.length, recallCount: roundRecallCount, hintCount: 0,
+      errors: [...roundErrors], date: timeStr, systemComment: commentParts.join(' ')
+    });
+    student.stats.completed += 1; student.stats.totalSeconds += timerSec;
+    saveStudentsDB(db);
+
+    ['viewHop','viewMissing','viewTrain','viewBasket','viewBalloon','viewSpy','viewMult','choicesContainer','btnStandaloneRecall'].forEach(id => {
+      document.getElementById(id).style.display = 'none';
+    });
+
+    checkAndRenderStudentHomework();
+    speak("Harika! Tebrikler!");
+    if (triggerHomeworkWin) {
+      document.getElementById('modalHomeworkWin').style.display = 'block';
+      speak("Harika! Bugünkü Tüm Ödevlerini Bitirdin!");
+    } else {
+      document.getElementById('modalWin').style.display = 'block';
+    }
     if (!isCalmMode && typeof confetti === 'function') confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } });
   }
 
+  /* --- ÖĞRETMEN ANALİZLERİ & RAPOR --- */
   function loadTeacherAnalytics() {
     let student = getCurrentStudent(); if (!student) return;
     document.getElementById('teacherPanelTitle').textContent = `📊 ${student.name} Analizleri`;
     tempHomeworkList = []; renderTempHomeworkList();
+    renderTeacherBadgeManager();
     document.getElementById('hwTeacherParentNoteView').textContent = (student.homework && student.homework.parentNote) ? student.homework.parentNote : 'Henüz not girilmemiş.';
-    document.getElementById('statCompleted').textContent = student.stats.completed; document.getElementById('statAvgTime').textContent = `${student.stats.completed > 0 ? Math.round(student.stats.totalSeconds / student.stats.completed) : 0} sn`; document.getElementById('statTotalErrors').textContent = student.errors ? student.errors.reduce((sum, item) => sum + item.count, 0) : 0;
-    const tbody = document.getElementById('errorTableBody'); tbody.innerHTML = ''; if (!student.errors || student.errors.length === 0) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#94a3b8;">Henüz kayıtlı bir hata yok.</td></tr>'; else [...student.errors].sort((a, b) => b.count - a.count).forEach(row => { tbody.innerHTML += `<tr><td><strong>${row.step}'şer</strong></td><td style="color:#16a34a; font-weight:bold;">${row.target}</td><td style="color:#dc2626; font-weight:bold;">${row.wrong}</td><td><strong>${row.count} kez</strong></td></tr>`; });
-    renderAttemptsLog(student); renderTeacherNotes();
+    document.getElementById('statCompleted').textContent = student.stats.completed;
+    document.getElementById('statAvgTime').textContent = `${student.stats.completed > 0 ? Math.round(student.stats.totalSeconds / student.stats.completed) : 0} sn`;
+    document.getElementById('statTotalErrors').textContent = student.errors ? student.errors.reduce((sum, item) => sum + item.count, 0) : 0;
+
+    const tbody = document.getElementById('errorTableBody'); tbody.innerHTML = '';
+    if (!student.errors || student.errors.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#94a3b8;">Henüz kayıtlı bir hata yok.</td></tr>';
+    } else {
+      [...student.errors].sort((a, b) => b.count - a.count).forEach(row => {
+        tbody.innerHTML += `<tr><td><strong>${stepLabels[row.step] || row.step}</strong></td><td style="color:#16a34a; font-weight:bold;">${row.target}</td><td style="color:#dc2626; font-weight:bold;">${row.wrong}</td><td><strong>${row.count} kez</strong></td></tr>`;
+      });
+    }
+    renderAttemptsLog(student);
+    renderTeacherNotes();
   }
 
-  function renderAttemptsLog(student) { const box = document.getElementById('attemptCardsContainer'); box.innerHTML = ''; if (!student.attempts || student.attempts.length === 0) { box.innerHTML = '<div style="color:#64748b;">Henüz tamamlanmış bir deneme bulunmuyor.</div>'; return; } student.attempts.forEach(att => { box.innerHTML += `<div class="attempt-card"><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:6px;"><div><span class="attempt-tag">🎯 Deneme ${att.attemptNum}</span><strong style="margin-left: 8px; font-size:1.05rem;">${att.step}'şer (${att.direction}) - ${att.modeTitle || 'Genel'}</strong></div><div style="font-size:0.9rem; font-weight:bold; color:#64748b;">⏱️ ${att.duration} sn | ❌ ${att.errorCount} Hata | 🎧 ${att.recallCount || 0} Hatırlatma | 📅 ${att.date}</div></div><div class="system-comment-text">💡 <strong>Sistem Analizi:</strong> ${att.systemComment}</div></div>`; }); }
-  function addTeacherNote() { let input = document.getElementById('teacherNoteInput'), text = input.value.trim(); if (!text) return alert('Lütfen not yazın!'); let db = getStudentsDB(), student = db.list[db.activeId]; if (!student) return; if (!student.notes) student.notes = []; student.notes.unshift({ attempt: student.stats.completed > 0 ? student.stats.completed : 1, date: new Date().toLocaleDateString('tr-TR') + ' ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }), text: text }); saveStudentsDB(db); input.value = ''; renderTeacherNotes(); }
-  function renderTeacherNotes() { let student = getCurrentStudent(), container = document.getElementById('notesListContainer'); container.innerHTML = ''; if (!student.notes || student.notes.length === 0) { container.innerHTML = '<div style="color:#94a3b8; font-size:0.95rem; margin-top:6px;">Henüz bir öğretmen notu eklenmemiş.</div>'; return; } student.notes.forEach(n => { container.innerHTML += `<div class="note-item"><div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:bold; color:#b45309; margin-bottom:4px;"><span>📝 Deneme ${n.attempt} Notu</span><span>📅 ${n.date}</span></div><div>${n.text}</div></div>`; }); }
-  function printActivityReport() { let student = getCurrentStudent(); if (!student) return; let printWindow = window.open('', '', 'width=850,height=900'); let attemptsHtml = ''; (student.attempts || []).forEach(a => { attemptsHtml += `<tr><td>Deneme ${a.attemptNum}</td><td>${a.modeTitle || 'Ritmik Sayma'}</td><td>${a.step}'şer (${a.direction})</td><td>${a.duration} sn</td><td>${a.errorCount}</td><td>${a.recallCount || 0}</td><td>${a.systemComment}</td><td>${a.date}</td></tr>`; }); let notesHtml = ''; (student.notes || []).forEach(n => { notesHtml += `<li><strong>[Deneme ${n.attempt} - ${n.date}]:</strong> ${n.text}</li>`; }); printWindow.document.write(`<html><head><title>Etkinlik Gelişim Raporu - ${student.name}</title><style>body { font-family: sans-serif; padding: 24px; color: #111; line-height: 1.5; } h1 { border-bottom: 2px solid #333; padding-bottom: 8px; font-size: 20px; } table { width: 100%; border-collapse: collapse; margin: 16px 0; } th, td { border: 1px solid #999; padding: 8px; text-align: left; font-size: 12px; } th { background: #eee; }</style></head><body><h1>Matematik Ritmik Sayma Etkinlik Gelişim Raporu</h1><p><strong>Öğrenci Adı Soyadı:</strong> ${student.name}</p><p><strong>Rapor Tarihi:</strong> ${new Date().toLocaleDateString('tr-TR')}</p><p><strong>Tamamlanan Toplam Tur:</strong> ${student.stats.completed}</p><h3>Etkinlik Deneme Kayıtları:</h3><table><thead><tr><th>Deneme</th><th>Etkinlik Türü</th><th>Sayma</th><th>Süre</th><th>Hata</th><th>Hatırlatma</th><th>Sistem Değerlendirmesi</th><th>Tarih</th></tr></thead><tbody>${attemptsHtml || '<tr><td colspan="8">Kayıt bulunamadı.</td></tr>'}</tbody></table><h3>Öğretmen Gözlem Notları:</h3><ul>${notesHtml || '<li>Kayıtlı not bulunmuyor.</li>'}</ul></body></html>`); printWindow.document.close(); printWindow.focus(); setTimeout(() => { printWindow.print(); }, 500); }
+  function renderAttemptsLog(student) {
+    const box = document.getElementById('attemptCardsContainer'); box.innerHTML = '';
+    if (!student.attempts || student.attempts.length === 0) {
+      box.innerHTML = '<div style="color:#64748b;">Henüz tamamlanmış bir deneme bulunmuyor.</div>'; return;
+    }
+    student.attempts.forEach(att => {
+      box.innerHTML += `<div class="attempt-card"><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:6px;"><div><span class="attempt-tag">🎯 Deneme ${att.attemptNum}</span><strong style="margin-left: 8px; font-size:1.05rem;">${stepLabels[att.step] || att.step} (${att.direction}) - ${att.modeTitle || 'Genel'}</strong></div><div style="font-size:0.9rem; font-weight:bold; color:#64748b;">⏱️ ${att.duration} sn | ❌ ${att.errorCount} Hata | 🎧 ${att.recallCount || 0} Hatırlatma | 📅 ${att.date}</div></div><div class="system-comment-text">💡 <strong>Sistem Analizi:</strong> ${att.systemComment}</div></div>`;
+    });
+  }
 
-  populateStudentDropdowns(); renderStepButtons();
+  function addTeacherNote() {
+    let input = document.getElementById('teacherNoteInput'), text = input.value.trim();
+    if (!text) return showAppAlert('Lütfen not yazın!');
+    let db = getStudentsDB(), student = db.list[db.activeId]; if (!student) return;
+    if (!student.notes) student.notes = [];
+    student.notes.unshift({
+      attempt: student.stats.completed > 0 ? student.stats.completed : 1,
+      date: new Date().toLocaleDateString('tr-TR') + ' ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+      text: text
+    });
+    saveStudentsDB(db); input.value = ''; renderTeacherNotes();
+  }
+
+  function renderTeacherNotes() {
+    let student = getCurrentStudent(), container = document.getElementById('notesListContainer'); container.innerHTML = '';
+    if (!student.notes || student.notes.length === 0) {
+      container.innerHTML = '<div style="color:#94a3b8; font-size:0.95rem; margin-top:6px;">Henüz bir öğretmen notu eklenmemiş.</div>'; return;
+    }
+    student.notes.forEach(n => {
+      container.innerHTML += `<div class="note-item"><div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:bold; color:#b45309; margin-bottom:4px;"><span>📝 Deneme ${n.attempt} Notu</span><span>📅 ${n.date}</span></div><div>${n.text}</div></div>`;
+    });
+  }
+
+  function printActivityReport() {
+    let student = getCurrentStudent(); if (!student) return;
+    let printWindow = window.open('', '', 'width=850,height=900');
+    let badgesText = (student.badges && student.badges.length > 0) ? student.badges.map(s => stepLabels[s] + ' Ustası').join(', ') : 'Henüz atanmadı';
+    let attemptsHtml = '';
+    (student.attempts || []).forEach(a => {
+      attemptsHtml += `<tr><td>Deneme ${a.attemptNum}</td><td>${a.modeTitle || 'Ritmik Sayma'}</td><td>${stepLabels[a.step] || a.step} (${a.direction})</td><td>${a.duration} sn</td><td>${a.errorCount}</td><td>${a.recallCount || 0}</td><td>${a.systemComment}</td><td>${a.date}</td></tr>`;
+    });
+    let notesHtml = '';
+    (student.notes || []).forEach(n => { notesHtml += `<li><strong>[Deneme ${n.attempt} - ${n.date}]:</strong> ${n.text}</li>`; });
+    printWindow.document.write(`<html><head><title>Etkinlik Gelişim Raporu - ${student.name}</title><style>body { font-family: sans-serif; padding: 24px; color: #111; line-height: 1.5; } h1 { border-bottom: 2px solid #333; padding-bottom: 8px; font-size: 20px; } table { width: 100%; border-collapse: collapse; margin: 16px 0; } th, td { border: 1px solid #999; padding: 8px; text-align: left; font-size: 12px; } th { background: #eee; }</style></head><body><h1>Matematik Ritmik Sayma Etkinlik Gelişim Raporu</h1><p><strong>Öğrenci Adı Soyadı:</strong> ${student.name}</p><p><strong>Kazanılan Rozetler:</strong> ${badgesText}</p><p><strong>Rapor Tarihi:</strong> ${new Date().toLocaleDateString('tr-TR')}</p><p><strong>Tamamlanan Toplam Tur:</strong> ${student.stats.completed}</p><h3>Etkinlik Deneme Kayıtları:</h3><table><thead><tr><th>Deneme</th><th>Etkinlik Türü</th><th>Sayma</th><th>Süre</th><th>Hata</th><th>Hatırlatma</th><th>Sistem Değerlendirmesi</th><th>Tarih</th></tr></thead><tbody>${attemptsHtml || '<tr><td colspan="8">Kayıt bulunamadı.</td></tr>'}</tbody></table><h3>Öğretmen Gözlem Notları:</h3><ul>${notesHtml || '<li>Kayıtlı not bulunmuyor.</li>'}</ul></body></html>`);
+    printWindow.document.close(); printWindow.focus(); setTimeout(() => { printWindow.print(); }, 500);
+  }
+
+  populateStudentDropdowns();
+  renderStepButtons();
 </script>
 
 <script>
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(err => console.log('PWA hatası: ', err)); });
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
   }
 </script>
 </body>
